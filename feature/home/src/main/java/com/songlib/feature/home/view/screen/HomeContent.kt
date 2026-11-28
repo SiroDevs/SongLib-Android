@@ -44,6 +44,7 @@ fun HomeContent(
     navController: NavHostController,
     viewModel: HomeViewModel,
     prefsRepo: PrefsRepo,
+    showNavigationBar: Boolean = true,
 ) {
     val selectedTab by viewModel.selectedTab.collectAsState()
     val pagerState = rememberPagerState(
@@ -141,21 +142,23 @@ fun HomeContent(
             )
         },
         bottomBar = {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.onPrimary) {
-                homeTabs.forEach { homeTab ->
-                    NavigationBarItem(
-                        icon = { Icon(homeTab.icon, contentDescription = homeTab.title) },
-                        label = { Text(homeTab.title) },
-                        selected = selectedTab == homeTab,
-                        onClick = { viewModel.setSelectedTab(homeTab) },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = MaterialTheme.colorScheme.primary,
-                            selectedTextColor = MaterialTheme.colorScheme.primary,
-                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            if (showNavigationBar) {
+                NavigationBar(containerColor = MaterialTheme.colorScheme.onPrimary) {
+                    homeTabs.forEach { homeTab ->
+                        NavigationBarItem(
+                            icon = { Icon(homeTab.icon, contentDescription = homeTab.title) },
+                            label = { Text(homeTab.title) },
+                            selected = selectedTab == homeTab,
+                            onClick = { viewModel.setSelectedTab(homeTab) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         )
-                    )
+                    }
                 }
             }
         }

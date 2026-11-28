@@ -30,7 +30,12 @@ internal fun NavGraphBuilder.homeAndPresenterGraph(
 ) {
     composable(Routes.HOME) {
         val viewModel: HomeViewModel = hiltViewModel()
-        HomeScreen(navController, viewModel, prefsRepo)
+        HomeScreen(
+            navController = navController,
+            homeViewModel = viewModel,
+            prefsRepo = prefsRepo,
+            showNavigationBar = !adaptiveState.isWideWindow,
+        )
     }
     composable(Routes.PRESENT) {
         val book = navController.previousBackStackEntry

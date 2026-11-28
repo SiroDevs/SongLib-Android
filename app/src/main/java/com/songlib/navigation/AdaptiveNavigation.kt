@@ -24,11 +24,11 @@ import com.songlib.feature.home.viewmodel.HomeViewModel
 import com.songlib.feature.listing.view.ListingScreen
 import com.songlib.feature.listing.viewmodel.ListingViewModel
 
-private const val ADAPTIVE_ORIGIN_KEY = "adaptive_origin_route"
+internal const val ADAPTIVE_ORIGIN_KEY = "adaptive_origin_route"
 
 // Holds the current pane mode and its full-screen toggle.
 internal class AdaptiveNavigationState(
-    private val isWideWindow: Boolean,
+    val isWideWindow: Boolean,
     private val expandedRoute: String?,
     private val onToggle: (String) -> Unit,
 ) {
@@ -51,9 +51,9 @@ internal fun AdaptiveDetailPane(
         return
     }
     Row(Modifier.fillMaxSize()) {
-        Box(Modifier.weight(1f).fillMaxHeight()) { leftPane() }
+        Box(Modifier.weight(0.4f).fillMaxHeight()) { leftPane() }
         VerticalDivider(Modifier.fillMaxHeight().padding(vertical = 8.dp))
-        Box(Modifier.weight(2f).fillMaxHeight()) { rightPane() }
+        Box(Modifier.weight(0.6f).fillMaxHeight()) { rightPane() }
     }
 }
 
@@ -64,31 +64,37 @@ internal fun rememberAdaptiveOrigin(
     currentRoute: String,
 ): String {
     val currentEntry = navController.currentBackStackEntry
-    val previousEntry = navController.previousBackStackEntry
-    val originRoute = remember(currentEntry) {
-        val previousRoute = previousEntry?.destination?.route
-        val inheritedRoute = previousEntry?.savedStateHandle?.get<String>(ADAPTIVE_ORIGIN_KEY)
-        when (currentRoute) {
-            Routes.PRESENT -> when (previousRoute) {
-                Routes.LISTING -> Routes.LISTING
-                Routes.PRESENT -> inheritedRoute ?: Routes.HOME
-                else -> previousRoute ?: Routes.HOME
-            }
-            Routes.DRAFT_PRESENT -> if (previousRoute == Routes.DRAFT_PRESENT) {
-                inheritedRoute ?: Routes.DRAFTS
-            } else {
-                previousRoute ?: Routes.DRAFTS
-            }
-            Routes.LISTING -> if (previousRoute == Routes.PRESENT) {
-                inheritedRoute ?: Routes.HOME
-            } else {
-                previousRoute ?: Routes.HOME
-            }
-            else -> previousRoute ?: Routes.HOME
-        }
-    }
+    val originRoute = remember(currentEntry) { resolveAdaptiveOrigin(navController, currentRoute) }
     SideEffect { currentEntry?.savedStateHandle?.set(ADAPTIVE_ORIGIN_KEY, originRoute) }
     return originRoute
+}
+
+// Resolves the current split view's source from its navigation history.
+internal fun resolveAdaptiveOrigin(
+    navController: NavHostController,
+    currentRoute: String,
+): String {
+    val previousEntry = navController.previousBackStackEntry
+    val previousRoute = previousEntry?.destination?.route
+    val inheritedRoute = previousEntry?.savedStateHandle?.get<String>(ADAPTIVE_ORIGIN_KEY)
+    return when (currentRoute) {
+        Routes.PRESENT -> when (previousRoute) {
+            Routes.LISTING -> Routes.LISTING
+            Routes.PRESENT -> inheritedRoute ?: Routes.HOME
+            else -> previousRoute ?: Routes.HOME
+        }
+        Routes.DRAFT_PRESENT -> if (previousRoute == Routes.DRAFT_PRESENT) {
+            inheritedRoute ?: Routes.DRAFTS
+        } else {
+            previousRoute ?: Routes.DRAFTS
+        }
+        Routes.LISTING -> if (previousRoute == Routes.PRESENT) {
+            inheritedRoute ?: Routes.HOME
+        } else {
+            previousRoute ?: Routes.HOME
+        }
+        else -> previousRoute ?: Routes.HOME
+    }
 }
 
 // Reuses the existing source destination and its view model in the left pane.
@@ -98,6 +104,7 @@ internal fun AdaptiveListPane(
     navController: NavHostController,
     originRoute: String,
     prefsRepo: PrefsRepo,
+    showHomeNavigationBar: Boolean = false,
 ) {
     when (originRoute) {
         Routes.DRAFTS -> {
@@ -128,7 +135,12 @@ internal fun AdaptiveListPane(
                 navController.getBackStackEntry(Routes.HOME)
             }
             val viewModel: HomeViewModel = hiltViewModel(homeEntry)
-            HomeScreen(navController, viewModel, prefsRepo)
+            HomeScreen(
+                navController = navController,
+                homeViewModel = viewModel,
+                prefsRepo = prefsRepo,
+                showNavigationBar = showHomeNavigationBar,
+            )
         }
     }
 }

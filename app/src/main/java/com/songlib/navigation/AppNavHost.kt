@@ -1,11 +1,14 @@
 package com.songlib.navigation
 
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.weight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -15,9 +18,11 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.songlib.core.common.utils.Routes
 import com.songlib.core.data.repos.PrefsRepo
 import com.songlib.core.data.repos.ThemeRepo
+import com.songlib.feature.home.viewmodel.HomeViewModel
 import com.songlib.viewmodel.MainViewModel
 
 // Hosts app routes and selects the adaptive detail layout for wide windows.
@@ -53,19 +58,48 @@ fun AppNavHost(
                 expandedRoute = if (expandedRoute == route) null else route
             },
         )
-        NavHost(
-            navController = navController,
-            startDestination = startDestination,
-            modifier = Modifier.fillMaxSize(),
-        ) {
-            homeAndPresenterGraph(navController, prefsRepo, adaptiveState)
-            secondaryNavigationGraph(
+        val currentRoute = backStackEntry?.destination?.route
+        val showNavigationRail = adaptiveState.isWideWindow && currentRoute != null &&
+            currentRoute in setOf(
+                Routes.HOME,
+                Routes.PRESENT,
+                Routes.LISTING,
+                Routes.DRAFTS,
+                Routes.DRAFT_PRESENT,
+                Routes.HISTORY,
+                Routes.SETTINGS,
+            ) && expandedRoute != currentRoute
+
+        Row(Modifier.fillMaxSize()) {
+            if (showNavigationRail && currentRoute != null) {
+                val originRoute = remember(backStackEntry, currentRoute) {
+                    resolveAdaptiveOrigin(navController, currentRoute)
+                }
+                val homeEntry = remember(navController) {
+                    navController.getBackStackEntry(Routes.HOME)
+                }
+                val homeViewModel: HomeViewModel = hiltViewModel(homeEntry)
+                PrimaryNavigationRail(
+                    navController = navController,
+                    currentRoute = currentRoute,
+                    originRoute = originRoute,
+                    homeViewModel = homeViewModel,
+                )
+            }
+            NavHost(
                 navController = navController,
-                themeRepo = themeRepo,
-                prefsRepo = prefsRepo,
-                mainViewModel = mainViewModel,
-                onSignInRequest = onSignInRequest,
-            )
+                startDestination = startDestination,
+                modifier = Modifier.weight(1f).fillMaxSize(),
+            ) {
+                homeAndPresenterGraph(navController, prefsRepo, adaptiveState)
+                secondaryNavigationGraph(
+                    navController = navController,
+                    themeRepo = themeRepo,
+                    prefsRepo = prefsRepo,
+                    mainViewModel = mainViewModel,
+                    onSignInRequest = onSignInRequest,
+                )
+            }
         }
     }
 }
