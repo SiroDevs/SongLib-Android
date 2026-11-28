@@ -45,6 +45,7 @@ fun HomeContent(
     viewModel: HomeViewModel,
     prefsRepo: PrefsRepo,
     showNavigationBar: Boolean = true,
+    showOverflowMenu: Boolean = true,
 ) {
     val selectedTab by viewModel.selectedTab.collectAsState()
     val pagerState = rememberPagerState(
@@ -139,6 +140,7 @@ fun HomeContent(
                 onAddListing = { showAddListingDialog = true },
                 navController = navController,
                 prefsRepo = prefsRepo,
+                showOverflowMenu = showOverflowMenu,
             )
         },
         bottomBar = {

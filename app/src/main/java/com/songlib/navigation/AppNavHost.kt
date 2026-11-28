@@ -1,9 +1,17 @@
 package com.songlib.navigation
 
+import android.annotation.SuppressLint
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.weight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -12,7 +20,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -26,6 +36,7 @@ import com.songlib.feature.home.viewmodel.HomeViewModel
 import com.songlib.viewmodel.MainViewModel
 
 // Hosts app routes and selects the adaptive detail layout for wide windows.
+@SuppressLint("UnrememberedGetBackStackEntry")
 @Composable
 fun AppNavHost(
     navController: NavHostController = rememberNavController(),
@@ -69,6 +80,9 @@ fun AppNavHost(
                 Routes.HISTORY,
                 Routes.SETTINGS,
             ) && expandedRoute != currentRoute
+        val railHeaderHeight = with(LocalDensity.current) {
+            WindowInsets.statusBars.getTop(this).toDp() + 64.dp
+        }
 
         Row(Modifier.fillMaxSize()) {
             if (showNavigationRail && currentRoute != null) {
@@ -79,12 +93,21 @@ fun AppNavHost(
                     navController.getBackStackEntry(Routes.HOME)
                 }
                 val homeViewModel: HomeViewModel = hiltViewModel(homeEntry)
-                PrimaryNavigationRail(
-                    navController = navController,
-                    currentRoute = currentRoute,
-                    originRoute = originRoute,
-                    homeViewModel = homeViewModel,
-                )
+                Column(Modifier.width(NAVIGATION_RAIL_WIDTH).fillMaxSize()) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(railHeaderHeight)
+                            .background(MaterialTheme.colorScheme.onPrimary),
+                    )
+                    PrimaryNavigationRail(
+                        modifier = Modifier.weight(1f),
+                        navController = navController,
+                        currentRoute = currentRoute,
+                        originRoute = originRoute,
+                        homeViewModel = homeViewModel,
+                    )
+                }
             }
             NavHost(
                 navController = navController,

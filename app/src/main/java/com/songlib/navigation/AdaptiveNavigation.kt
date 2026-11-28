@@ -140,6 +140,7 @@ internal fun AdaptiveListPane(
                 homeViewModel = viewModel,
                 prefsRepo = prefsRepo,
                 showNavigationBar = showHomeNavigationBar,
+                showOverflowMenu = false,
             )
         }
     }

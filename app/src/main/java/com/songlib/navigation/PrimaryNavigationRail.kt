@@ -3,6 +3,7 @@ package com.songlib.navigation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -19,15 +20,19 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.songlib.R
 import com.songlib.core.common.utils.Routes
 import com.songlib.feature.home.view.components.actions.HomeTab
 import com.songlib.feature.home.viewmodel.HomeViewModel
 
+internal val NAVIGATION_RAIL_WIDTH = 80.dp
+
 // Centers SongLib's top-level destinations in the wide-screen navigation rail.
 @Composable
 internal fun PrimaryNavigationRail(
+    modifier: Modifier = Modifier,
     navController: NavHostController,
     currentRoute: String,
     originRoute: String,
@@ -52,7 +57,7 @@ internal fun PrimaryNavigationRail(
         RailDestination(Routes.HISTORY, null, Icons.Default.History, R.string.navigation_history),
         RailDestination(Routes.SETTINGS, null, Icons.Default.Settings, R.string.navigation_settings),
     )
-    NavigationRail {
+    NavigationRail(modifier = modifier.width(NAVIGATION_RAIL_WIDTH).fillMaxHeight()) {
         Column(
             modifier = Modifier.fillMaxHeight(),
             verticalArrangement = Arrangement.Center,

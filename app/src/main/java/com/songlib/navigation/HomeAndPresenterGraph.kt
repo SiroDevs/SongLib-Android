@@ -35,6 +35,7 @@ internal fun NavGraphBuilder.homeAndPresenterGraph(
             homeViewModel = viewModel,
             prefsRepo = prefsRepo,
             showNavigationBar = !adaptiveState.isWideWindow,
+            showOverflowMenu = !adaptiveState.isWideWindow,
         )
     }
     composable(Routes.PRESENT) {
