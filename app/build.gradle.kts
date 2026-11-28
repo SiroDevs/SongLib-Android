@@ -47,8 +47,8 @@ android {
 
     defaultConfig {
         applicationId = "com.songlib"
-        versionCode = 878
-        versionName = "1.0.878"
+        versionCode = 880
+        versionName = "1.0.880"
         minSdk = 26
         targetSdk = 37
 
