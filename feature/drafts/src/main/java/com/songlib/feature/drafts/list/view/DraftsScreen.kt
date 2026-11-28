@@ -50,6 +50,7 @@ import com.songlib.feature.drafts.list.viewmodel.DraftsViewModel
 fun DraftsScreen(
     navController: NavHostController,
     viewModel: DraftsViewModel = hiltViewModel(),
+    isSidePane: Boolean = false,
 ) {
     val drafts by viewModel.drafts.collectAsState()
     val selectedIds by viewModel.selectedIds.collectAsState()
@@ -78,7 +79,7 @@ fun DraftsScreen(
         topBar = {
             AppTopBar(
                 title = topBarTitle,
-                showGoBack = true,
+                showGoBack = !isSidePane,
                 onNavIconClick = {
                     if (selectedIds.isNotEmpty()) viewModel.clearSelection()
                     else navController.popBackStack()

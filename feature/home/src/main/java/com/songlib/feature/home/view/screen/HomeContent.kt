@@ -44,6 +44,9 @@ fun HomeContent(
     navController: NavHostController,
     viewModel: HomeViewModel,
     prefsRepo: PrefsRepo,
+    showNavigationBar: Boolean = true,
+    showOverflowMenu: Boolean = true,
+    isAdaptiveLayout: Boolean = false,
 ) {
     val selectedTab by viewModel.selectedTab.collectAsState()
     val pagerState = rememberPagerState(
@@ -54,6 +57,9 @@ fun HomeContent(
     val selectedSongs by viewModel.selectedSongs.collectAsState()
     val selectedListings by viewModel.selectedListings.collectAsState()
     val listings by viewModel.listings.collectAsState(initial = emptyList())
+    val filteredSongs by viewModel.filtered.collectAsState(initial = emptyList())
+    val likedSongs by viewModel.likes.collectAsState(initial = emptyList())
+    val books by viewModel.books.collectAsState(initial = emptyList())
     val demoMode by viewModel.demoMode.collectAsState()
     val context = LocalContext.current
 
@@ -74,6 +80,15 @@ fun HomeContent(
             pagerState.animateScrollToPage(idx)
         }
     }
+
+    AdaptiveDefaultSongSelection(
+        navController = navController,
+        isAdaptiveLayout = isAdaptiveLayout,
+        selectedTab = selectedTab,
+        filteredSongs = filteredSongs,
+        likedSongs = likedSongs,
+        books = books,
+    )
 
     if (showAddListingDialog) {
         QuickFormDialog(
@@ -138,24 +153,27 @@ fun HomeContent(
                 onAddListing = { showAddListingDialog = true },
                 navController = navController,
                 prefsRepo = prefsRepo,
+                showOverflowMenu = showOverflowMenu,
             )
         },
         bottomBar = {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.onPrimary) {
-                homeTabs.forEach { homeTab ->
-                    NavigationBarItem(
-                        icon = { Icon(homeTab.icon, contentDescription = homeTab.title) },
-                        label = { Text(homeTab.title) },
-                        selected = selectedTab == homeTab,
-                        onClick = { viewModel.setSelectedTab(homeTab) },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = MaterialTheme.colorScheme.primary,
-                            selectedTextColor = MaterialTheme.colorScheme.primary,
-                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            if (showNavigationBar) {
+                NavigationBar(containerColor = MaterialTheme.colorScheme.onPrimary) {
+                    homeTabs.forEach { homeTab ->
+                        NavigationBarItem(
+                            icon = { Icon(homeTab.icon, contentDescription = homeTab.title) },
+                            label = { Text(homeTab.title) },
+                            selected = selectedTab == homeTab,
+                            onClick = { viewModel.setSelectedTab(homeTab) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         )
-                    )
+                    }
                 }
             }
         }

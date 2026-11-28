@@ -28,6 +28,9 @@ fun HomeScreen(
     navController: NavHostController,
     homeViewModel: HomeViewModel,
     prefsRepo: PrefsRepo,
+    showNavigationBar: Boolean = true,
+    showOverflowMenu: Boolean = true,
+    isAdaptiveLayout: Boolean = false,
 ) {
     val uiState by homeViewModel.uiState.collectAsState()
     val songs by homeViewModel.songs.collectAsState()
@@ -98,6 +101,9 @@ fun HomeScreen(
                     viewModel = homeViewModel,
                     navController = navController,
                     prefsRepo = prefsRepo,
+                    showNavigationBar = showNavigationBar,
+                    showOverflowMenu = showOverflowMenu,
+                    isAdaptiveLayout = isAdaptiveLayout,
                 )
             }
         }

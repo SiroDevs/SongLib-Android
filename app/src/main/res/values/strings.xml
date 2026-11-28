@@ -1,3 +1,9 @@
 <resources>
     <string name="app_name">SongLib</string>
+    <string name="navigation_search">Search</string>
+    <string name="navigation_likes">Likes</string>
+    <string name="navigation_listings">Listings</string>
+    <string name="navigation_drafts">Drafts</string>
+    <string name="navigation_history">History</string>
+    <string name="navigation_settings">Settings</string>
 </resources>

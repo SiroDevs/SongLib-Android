@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -33,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.songlib.core.common.entity.Selectable
@@ -94,7 +96,8 @@ fun SongBook(
                 }
             )
             .clickable { onClick(item) }
-            .padding(horizontal = 10.dp, vertical = 10.dp)
+            .padding(horizontal = 10.dp, vertical = 10.dp),
+        contentAlignment = Alignment.CenterStart,
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -102,17 +105,17 @@ fun SongBook(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text       = refineTitle(book.title),
-                    fontSize   = 15.sp,
+                    text = refineTitle(book.title),
+                    fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color      = if (selected) onContainerColor
+                    color = if (selected) onContainerColor
                     else MaterialTheme.colorScheme.onSurface,
-                    maxLines   = 2,
-                    overflow   = TextOverflow.Ellipsis,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.height(4.dp))
                 SongCountChip(
-                    count    = book.songs,
+                    count = book.songs,
                     selected = selected,
                     textColor = onContainerColor,
                 )
@@ -120,10 +123,10 @@ fun SongBook(
 
             if (selected) {
                 Icon(
-                    imageVector        = Icons.Default.CheckCircle,
+                    imageVector = Icons.Default.CheckCircle,
                     contentDescription = "Selected",
-                    tint               = onContainerColor,
-                    modifier           = Modifier.size(22.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(22.dp),
                 )
             }
         }
@@ -138,15 +141,18 @@ private fun SongCountChip(count: Int, selected: Boolean, textColor: Color) {
         else MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
     ) {
         Text(
-            text       = "$count Songs",
-            fontSize   = 12.sp,
+            text = "$count SONGS",
+            fontSize = 12.sp,
             fontWeight = FontWeight.Medium,
-            color      = if (selected) textColor
+            color = if (selected) textColor
             else MaterialTheme.colorScheme.primary,
-            modifier   = Modifier.padding(horizontal = 15.dp, vertical = 3.dp),
+            modifier = Modifier.padding(horizontal = 15.dp),
         )
     }
 }
+
+fun selectionGridCells(availableWidth: Dp): GridCells =
+    if (availableWidth < 600.dp) GridCells.Fixed(2) else GridCells.FixedSize(240.dp)
 
 @Preview(showBackground = true, backgroundColor = 0xFFFFFBFF)
 @Composable

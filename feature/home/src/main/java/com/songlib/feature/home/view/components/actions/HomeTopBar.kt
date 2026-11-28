@@ -48,9 +48,14 @@ fun HomeAppBar(
     onAddListing: () -> Unit,
     navController: NavHostController,
     prefsRepo: PrefsRepo,
+    showOverflowMenu: Boolean = true,
 ) {
     var showMoreMenu by remember { mutableStateOf(false) }
     val hasSelection = selectedSongs.isNotEmpty() || selectedListings.isNotEmpty()
+
+    LaunchedEffect(showOverflowMenu) {
+        if (!showOverflowMenu) showMoreMenu = false
+    }
 
     AppTopBar(
         title = title,
@@ -77,15 +82,16 @@ fun HomeAppBar(
                         navController = navController,
                     )
 
-                    IconButton(onClick = { showMoreMenu = true }) {
-                        Icon(Icons.Default.MoreVert, contentDescription = "More")
+                    if (showOverflowMenu) {
+                        IconButton(onClick = { showMoreMenu = true }) {
+                            Icon(Icons.Default.MoreVert, contentDescription = "More")
+                        }
+                        HomeMoreMenu(
+                            expanded = showMoreMenu,
+                            onDismiss = { showMoreMenu = false },
+                            navController = navController,
+                        )
                     }
-
-                    HomeMoreMenu(
-                        expanded = showMoreMenu,
-                        onDismiss = { showMoreMenu = false },
-                        navController = navController,
-                    )
                 }
 
                 selectedSongs.isNotEmpty() -> {
