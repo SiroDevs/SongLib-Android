@@ -25,6 +25,7 @@ import androidx.navigation.NavHostController
 import com.songlib.R
 import com.songlib.core.common.utils.Routes
 import com.songlib.feature.home.view.components.actions.HomeTab
+import com.songlib.feature.home.view.screen.resetAdaptiveDefaultSongSelection
 import com.songlib.feature.home.viewmodel.HomeViewModel
 
 internal val NAVIGATION_RAIL_WIDTH = 80.dp
@@ -68,6 +69,11 @@ internal fun PrimaryNavigationRail(
                     selected = selected,
                     onClick = {
                         if (destination.homeTab != null) {
+                            if (destination.homeTab != selectedTab ||
+                                !isHomePaneVisible(currentRoute, originRoute)
+                            ) {
+                                resetAdaptiveDefaultSongSelection(navController)
+                            }
                             homeViewModel.setSelectedTab(destination.homeTab)
                             if (!isHomePaneVisible(currentRoute, originRoute)) {
                                 navigateToTopLevel(navController, Routes.HOME)

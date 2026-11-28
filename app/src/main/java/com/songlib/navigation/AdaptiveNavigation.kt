@@ -141,6 +141,7 @@ internal fun AdaptiveListPane(
                 prefsRepo = prefsRepo,
                 showNavigationBar = showHomeNavigationBar,
                 showOverflowMenu = false,
+                isAdaptiveLayout = true,
             )
         }
     }
