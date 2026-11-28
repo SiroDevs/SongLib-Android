@@ -13,8 +13,8 @@ if ! [[ "$version_code" =~ ^[1-9][0-9]*$ ]]; then
   exit 1
 fi
 
-latest_tag=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 200 --exclude-drafts \
-  --json tagName --jq '.[].tagName' | sort -V | tail -n1)
+latest_tag=$(gh release view --repo "$GITHUB_REPOSITORY" \
+  --json tagName --jq '.tagName' 2>/dev/null || true)
 latest_version=${latest_tag#v}
 should_release=true
 

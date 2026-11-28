@@ -32,14 +32,14 @@ jobs:
         run: bash .github/scripts/check_release_version.sh
 
   build-release:
-    name: Build and verify signed APK and AAB
+    name: Build signed APK & AAB
     needs: check-version
     if: needs.check-version.outputs.should_release == 'true'
     runs-on: ubuntu-latest
     env:
       VERSION_NAME: ${{ needs.check-version.outputs.version_name }}
       VERSION_CODE: ${{ needs.check-version.outputs.version_code }}
-      GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+      GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -68,11 +68,11 @@ jobs:
       - name: Configure Firebase and local Gradle properties
         run: |
           set -euo pipefail
-          if [ -z "$GOOGLE_SERVICES_JSON" ]; then
-            echo "::error::GOOGLE_SERVICES_JSON is missing from GitHub Actions secrets."
+          if [ -z "$GOOGLE_SERVICE_ACCOUNT_JSON" ]; then
+            echo "::error::GOOGLE_SERVICE_ACCOUNT_JSON is missing from GitHub Actions secrets."
             exit 1
           fi
-          printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+          printf '%s' "$GOOGLE_SERVICE_ACCOUNT_JSON" > app/google-services.json
           printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
           printf 'SONGLIB_API_KEY=%s\n' "$SONGLIB_API_KEY" >> local.properties
           printf 'PAYSTACK_SECRET_KEY=%s\n' "$PAYSTACK_SECRET_KEY" >> local.properties
@@ -107,7 +107,7 @@ jobs:
         run: rm -f keystore/key.properties keystore/release.jks local.properties app/google-services.json
 
   publish-play:
-    name: Publish AAB to Google Play
+    name: Publish to Google Play
     needs:
       - check-version
       - build-release
@@ -125,7 +125,7 @@ jobs:
       - name: Publish production release
         uses: r0adkll/upload-google-play@v1.1.5
         with:
-          serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
+          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: com.songlib
           releaseFiles: artifacts/SongLib_${{ needs.check-version.outputs.version_name }}.aab
           tracks: production
@@ -133,7 +133,7 @@ jobs:
           releaseName: SongLib ${{ needs.check-version.outputs.version_name }}
 
   publish-github:
-    name: Publish APK to GitHub Releases
+    name: Publish to GitHub Release
     needs:
       - check-version
       - build-release
