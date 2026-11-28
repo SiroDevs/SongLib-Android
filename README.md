@@ -313,8 +313,8 @@ Then build:
 The GitHub Actions release pipeline builds on pushes to `stable` when the app version advances, then publishes the AAB to Google Play and the APK to GitHub Releases. It also supports manual runs from the Actions tab. Configure these repository secrets:
 
 - `GOOGLE_SERVICES_JSON` — the contents of the production `google-services.json`
-- `SIGNING_KEY` — the base64 encoded release keystore
-- `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` — release signing credentials
+- `ANDROID_KEYSTORE_BASE64` — the base64 encoded release keystore
+- `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD` — release signing credentials
 - `PLAY_STORE_SERVICE_ACCOUNT_JSON` — Google Play publishing credentials
 - `SONGLIB_API_KEY` — API key used by production builds
 - `PAYSTACK_SECRET_KEY` and `SENTRY_AUTH_TOKEN` — optional payment and Sentry configuration
