@@ -1,0 +1,7 @@
+<resources>
+    <string name="back">Back</string>
+    <string name="close">Close</string>
+    <string name="more">More</string>
+    <string name="view_full_screen">View full screen</string>
+    <string name="return_to_split_view">Return to split view</string>
+</resources>

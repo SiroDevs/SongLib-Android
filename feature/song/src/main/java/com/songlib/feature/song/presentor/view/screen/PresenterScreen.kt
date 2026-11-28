@@ -5,11 +5,7 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,20 +24,13 @@ import com.songlib.core.common.utils.Routes
 import com.songlib.core.common.utils.songShareString
 import com.songlib.core.database.model.BookEntity
 import com.songlib.core.database.model.SongEntity
-import com.songlib.core.ui.components.action.AppTopBar
-import com.songlib.core.ui.components.general.QuickFormDialog
 import com.songlib.core.ui.components.indicators.EmptyState
 import com.songlib.core.ui.components.indicators.ErrorState
-import com.songlib.core.ui.components.action.ChoosingListingSheet
 import com.songlib.core.ui.components.share.ScreenshotReminderDialog
 import com.songlib.feature.song.presentor.viewmodel.PresenterViewModel
 import com.songlib.feature.song.presentor.utils.ReportUiState
 import com.songlib.feature.song.presentor.view.components.DemoOverlay
-import com.songlib.feature.song.presentor.view.components.LikeSongBtn
-import com.songlib.feature.song.presentor.view.components.PresentorMoreMenu
 import com.songlib.feature.song.presentor.view.components.PresentorFab
-import com.songlib.feature.song.presentor.view.components.ReportSongDialog
-import com.songlib.feature.song.presentor.view.components.SongShareSheet
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,6 +39,9 @@ fun PresenterScreen(
     viewModel: PresenterViewModel,
     song: SongEntity?,
     book: BookEntity?,
+    isAdaptivePane: Boolean = false,
+    isFullScreen: Boolean = false,
+    onToggleFullScreen: () -> Unit = {},
 ) {
     val horizontalSlides = viewModel.horizontalSlides
     val autoPlayFeatureEnabled = viewModel.autoPlayFeatureEnabled
@@ -94,102 +86,78 @@ fun PresenterScreen(
         ScreenshotReminderDialog(onShareClick = { showShareSheet = true })
     }
 
-    if (showReportDialog) {
-        ReportSongDialog(
-            songTitle = title,
-            isSubmitting = reportState is ReportUiState.Submitting,
-            onDismiss = {
-                showReportDialog = false
-                viewModel.resetReportState()
-            },
-            onSubmit = { type, desc ->
-                val s = currentSong ?: song
-                s?.let {
-                    viewModel.submitReport(
-                        song = it,
-                        bookId = book?.bookId ?: it.book,
-                        reportType = type,
-                        description = desc
-                    )
-                }
+    PresenterOverlays(
+        showReportDialog = showReportDialog,
+        onReportDialogDismiss = {
+            showReportDialog = false
+            viewModel.resetReportState()
+        },
+        isReportSubmitting = reportState is ReportUiState.Submitting,
+        songTitle = title,
+        onSubmitReport = { type, description ->
+            (currentSong ?: song)?.let { reportedSong ->
+                viewModel.submitReport(
+                    song = reportedSong,
+                    bookId = book?.bookId ?: reportedSong.book,
+                    reportType = type,
+                    description = description,
+                )
             }
-        )
-    }
-
-    if (showAddListingDialog) {
-        QuickFormDialog(
-            onDismiss = { showAddListingDialog = false },
-            onConfirm = { newTitle ->
-                viewModel.saveListing(newTitle)
-                showAddListingDialog = false
-            }
-        )
-    }
-
-    if (showListingSheet) {
-        ChoosingListingSheet(
-            listings = listings,
-            onDismiss = { showListingSheet = false },
-            onNewListClick = {
-                showListingSheet = false
-                showAddListingDialog = true
-            },
-            onListingClick = { listing ->
-                viewModel.saveListItem(listing, currentSong?.songId ?: song?.songId ?: 0)
-                showListingSheet = false
-            },
-            onDone = { showListingSheet = false }
-        )
-    }
-
-    if (showShareSheet && currentSong != null) {
-        SongShareSheet(
-            songTitle = title,
-            bookName = book?.title,
-            lyrics = content,
-            shareText = songShareString(title, content),
-            onDismiss = { showShareSheet = false },
-        )
-    }
+        },
+        showAddListingDialog = showAddListingDialog,
+        onAddListingDismiss = { showAddListingDialog = false },
+        onAddListing = { newTitle ->
+            viewModel.saveListing(newTitle)
+            showAddListingDialog = false
+        },
+        showListingSheet = showListingSheet,
+        listings = listings,
+        onListingSheetDismiss = { showListingSheet = false },
+        onNewListing = {
+            showListingSheet = false
+            showAddListingDialog = true
+        },
+        onListingClick = { listing ->
+            viewModel.saveListItem(listing, currentSong?.songId ?: song?.songId ?: 0)
+            showListingSheet = false
+        },
+        onListingDone = { showListingSheet = false },
+        showShareSheet = showShareSheet,
+        currentSong = currentSong,
+        bookName = book?.title,
+        lyrics = content,
+        shareText = songShareString(title, content),
+        onShareDismiss = { showShareSheet = false },
+    )
 
     Scaffold(
         topBar = {
-            AppTopBar(
+            PresenterToolbar(
+                navController = navController,
                 title = title,
-                tagline = book?.title,
-                showGoBack = true,
-                onNavIconClick = { navController.popBackStack() },
-                actions = {
-                    LikeSongBtn(
-                        isLiked = isLiked,
-                        song = currentSong,
-                        onLikeToggle = { viewModel.likeSong(it) }
-                    )
-                    IconButton(onClick = { showMoreMenu = true }) {
-                        Icon(Icons.Default.MoreVert, contentDescription = "More")
+                bookTitle = book?.title,
+                currentSong = currentSong,
+                isLiked = isLiked,
+                showMoreMenu = showMoreMenu,
+                isAdaptivePane = isAdaptivePane,
+                isFullScreen = isFullScreen,
+                onToggleFullScreen = onToggleFullScreen,
+                onLikeToggle = viewModel::likeSong,
+                onMoreMenuChange = { showMoreMenu = it },
+                onAddToList = {
+                    if (viewModel.checkAndHandleNewListing()) showListingSheet = true
+                    else showAddListingDialog = true
+                },
+                onReportSong = { showReportDialog = true },
+                onEditSong = {
+                    (currentSong ?: song)?.let { songToEdit ->
+                        navController.currentBackStackEntry?.savedStateHandle
+                            ?.set("song_to_edit", songToEdit)
+                        navController.navigate(Routes.EDITOR)
                     }
-                    PresentorMoreMenu(
-                        expanded = showMoreMenu,
-                        onDismiss = { showMoreMenu = false },
-                        onAddToList = {
-                            if (viewModel.checkAndHandleNewListing()) showListingSheet = true
-                            else showAddListingDialog = true
-                        },
-                        onReportSong = { showReportDialog = true },
-                        onEditSong = {
-                            val songToEdit = currentSong ?: song
-                            songToEdit?.let { s ->
-                                navController.currentBackStackEntry
-                                    ?.savedStateHandle
-                                    ?.set("song_to_edit", s)
-                                navController.navigate(Routes.EDITOR)
-                            }
-                        },
-                        onCopyToDrafts = {
-                            val songToCopy = currentSong ?: song
-                            songToCopy?.let { viewModel.copyToDrafts(it) }
-                        },
-                    )
+                },
+                onCopyToDrafts = {
+                    (currentSong ?: song)?.let { viewModel.copyToDrafts(it) }
                 },
             )
         },

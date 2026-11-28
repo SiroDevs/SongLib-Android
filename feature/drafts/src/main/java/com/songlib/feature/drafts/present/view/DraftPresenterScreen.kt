@@ -37,6 +37,9 @@ fun DraftPresenterScreen(
     draft: DraftEntity,
     horizontalSlides: Boolean = false,
     viewModel: DraftPresenterViewModel = hiltViewModel(),
+    isAdaptivePane: Boolean = false,
+    isFullScreen: Boolean = false,
+    onToggleFullScreen: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val currentDraft by viewModel.currentDraft.collectAsState()
@@ -64,6 +67,9 @@ fun DraftPresenterScreen(
                 title = displayTitle,
                 tagline = "Draft",
                 showGoBack = true,
+                showCloseIcon = isAdaptivePane,
+                isFullScreen = isFullScreen,
+                onToggleFullScreen = onToggleFullScreen.takeIf { isAdaptivePane || isFullScreen },
                 onNavIconClick = { navController.popBackStack() },
                 actions = {
                     IconButton(onClick = {

@@ -297,10 +297,10 @@ Release signing is configured in `app/build.gradle.kts` and reads from a `keysto
 Create `keystore/key.properties` at the project root:
 
 ```properties
-storeFile=../keystore/release.jks
-storePassword=your_store_password
-keyAlias=your_key_alias
-keyPassword=your_key_password
+STORE_FILE=../keystore/release.jks
+KEYSTORE_PASSWORD=your_store_password
+KEY_ALIAS=your_key_alias
+KEY_PASSWORD=your_key_password
 ```
 
 Then build:
@@ -309,6 +309,17 @@ Then build:
 ./gradlew :app:bundleRelease    # AAB for Play Store
 ./gradlew :app:assembleRelease  # APK for direct install
 ```
+
+The GitHub Actions release pipeline builds on pushes to `stable` when the app version advances, then publishes the AAB to Google Play and the APK to GitHub Releases. It also supports manual runs from the Actions tab. Configure these repository secrets:
+
+- `GOOGLE_SERVICES_JSON` — the contents of the production `google-services.json`
+- `SIGNING_KEY` — the base64 encoded release keystore
+- `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` — release signing credentials
+- `PLAY_STORE_SERVICE_ACCOUNT_JSON` — Google Play publishing credentials
+- `SONGLIB_API_KEY` — API key used by production builds
+- `PAYSTACK_SECRET_KEY` and `SENTRY_AUTH_TOKEN` — optional payment and Sentry configuration
+
+Before publishing, increase both `versionName` and `versionCode` in `app/build.gradle.kts`.
 
 ---
 

@@ -23,6 +23,10 @@ fun ListingScreen(
     viewModel: ListingViewModel,
     listing: ListingUi?,
     prefsRepo: PrefsRepo,
+    isAdaptivePane: Boolean = false,
+    isFullScreen: Boolean = false,
+    isSidePane: Boolean = false,
+    onToggleFullScreen: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val listingTitle by viewModel.listingTitle.collectAsState()
@@ -64,6 +68,12 @@ fun ListingScreen(
         topBar = {
             AppTopBar(
                 title = listingTitle,
+                showGoBack = !isSidePane,
+                showCloseIcon = isAdaptivePane,
+                isFullScreen = isFullScreen,
+                onToggleFullScreen = onToggleFullScreen.takeIf {
+                    !isSidePane && (isAdaptivePane || isFullScreen)
+                },
                 actions = {
                     IconButton(onClick = { showEditAlert = true }) {
                         Icon(Icons.Default.Edit, contentDescription = "")
@@ -72,7 +82,6 @@ fun ListingScreen(
                         Icon(Icons.Default.Delete, contentDescription = "")
                     }
                 },
-                showGoBack = true,
                 onNavIconClick = { navController.popBackStack() },
             )
         }
