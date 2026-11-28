@@ -4,4 +4,17 @@
     <string name="more">More</string>
     <string name="view_full_screen">View full screen</string>
     <string name="return_to_split_view">Return to split view</string>
+    <string name="cancel">Cancel</string>
+    <string name="account_welcome">Welcome, %1$s! 👋</string>
+    <string name="account_sign_out_confirmation_title">Sign out?</string>
+    <string name="account_sign_out_confirmation_message">You can always sign in again to sync your drafts and edits.</string>
+    <string name="account_signed_out">Signed out</string>
+    <string name="account_sign_out">Sign out</string>
+    <string name="account_sign_in">Sign in</string>
+    <string name="account_title">My Account</string>
+    <string name="account_history_title">My History: Views &amp; Searches</string>
+    <string name="account_drafts_title">My Song Drafts</string>
+    <string name="account_edits_title">My Song Edits</string>
+    <string name="account_admin_edits_title">Admin: Pending Edits</string>
+    <string name="sign_in_failed">Sign-in failed. Please try again.</string>
 </resources>

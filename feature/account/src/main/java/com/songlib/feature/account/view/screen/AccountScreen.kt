@@ -36,6 +36,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import com.songlib.core.common.entity.AuthState
 import com.songlib.core.common.utils.Routes
+import com.songlib.core.ui.R
 import com.songlib.core.ui.components.action.AppTopBar
 import com.songlib.feature.account.view.components.AccountHeader
 import com.songlib.feature.account.viewmodel.AccountViewModel
@@ -45,7 +46,7 @@ fun AccountScreen(
     navController: NavHostController,
     viewModel: AccountViewModel = hiltViewModel(),
     onSignInRequested: (
-        onResult: (googleId: String, email: String, name: String, photo: String) -> Unit,
+        onResult: () -> Unit,
         onError: (message: String) -> Unit
     ) -> Unit,
 ) {
@@ -56,7 +57,7 @@ fun AccountScreen(
 
     LaunchedEffect(authState) {
         if (authState is AuthState.Success) {
-            Toast.makeText(context, "Welcome, ${profile.name}! 👋", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.account_welcome, profile.name), Toast.LENGTH_SHORT).show()
         }
         if (authState is AuthState.Error) {
             Toast.makeText(context, (authState as AuthState.Error).message, Toast.LENGTH_SHORT).show()
@@ -65,14 +66,7 @@ fun AccountScreen(
 
     fun requestSignIn() {
         onSignInRequested(
-            { googleId, email, name, photo ->
-                viewModel.loginOrRegister(
-                    googleId,
-                    email,
-                    name,
-                    photo
-                )
-            },
+            { viewModel.loginOrRegister() },
             { message -> viewModel.signInFailed(message) }
         )
     }
@@ -80,20 +74,20 @@ fun AccountScreen(
     if (showSignOutConfirm) {
         AlertDialog(
             onDismissRequest = { showSignOutConfirm = false },
-            title = { Text("Sign out?") },
-            text = { Text("You can always sign in again to sync your drafts and edits.") },
+            title = { Text(context.getString(R.string.account_sign_out_confirmation_title)) },
+            text = { Text(context.getString(R.string.account_sign_out_confirmation_message)) },
             confirmButton = {
                 TextButton(onClick = {
                     showSignOutConfirm = false
                     viewModel.signOut()
-                    Toast.makeText(context, "Signed out", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, R.string.account_signed_out, Toast.LENGTH_SHORT).show()
                 }) {
-                    Text("Sign out")
+                    Text(context.getString(R.string.account_sign_out))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showSignOutConfirm = false }) {
-                    Text("Cancel")
+                    Text(context.getString(R.string.cancel))
                 }
             }
         )
@@ -102,7 +96,7 @@ fun AccountScreen(
     Scaffold(
         topBar = {
             AppTopBar(
-                title = "My Account",
+                title = context.getString(R.string.account_title),
                 showGoBack = true,
                 onNavIconClick = { navController.popBackStack() },
                 actions = {
@@ -111,11 +105,11 @@ fun AccountScreen(
                         CircularProgressIndicator(modifier = Modifier.size(20.dp))
                     } else if (profile.isLoggedIn) {
                         IconButton(onClick = { showSignOutConfirm = true }) {
-                            Icon(Icons.Default.Logout, contentDescription = "Sign out")
+                            Icon(Icons.Default.Logout, contentDescription = context.getString(R.string.account_sign_out))
                         }
                     } else {
                         IconButton(onClick = { requestSignIn() }) {
-                            Icon(Icons.Default.Login, contentDescription = "Sign in")
+                            Icon(Icons.Default.Login, contentDescription = context.getString(R.string.account_sign_in))
                         }
                     }
                 }
@@ -127,22 +121,22 @@ fun AccountScreen(
             HorizontalDivider()
 
             ListItem(
-                leadingContent = { Icon(Icons.Default.History, contentDescription = "History") },
-                headlineContent = { Text("My History: Views & Searches") },
+                leadingContent = { Icon(Icons.Default.History, contentDescription = context.getString(R.string.navigation_history)) },
+                headlineContent = { Text(context.getString(R.string.account_history_title)) },
                 modifier = Modifier.clickable { navController.navigate(Routes.HISTORY) }
             )
             HorizontalDivider()
 
             ListItem(
-                leadingContent = { Icon(Icons.Default.EditNote, contentDescription = "Drafts") },
-                headlineContent = { Text("My Song Drafts") },
+                leadingContent = { Icon(Icons.Default.EditNote, contentDescription = context.getString(R.string.navigation_drafts)) },
+                headlineContent = { Text(context.getString(R.string.account_drafts_title)) },
                 modifier = Modifier.clickable { navController.navigate(Routes.DRAFTS) }
             )
             HorizontalDivider()
 
             ListItem(
-                leadingContent = { Icon(Icons.Default.Checklist, contentDescription = "Edits") },
-                headlineContent = { Text("My Song Edits") },
+                leadingContent = { Icon(Icons.Default.Checklist, contentDescription = context.getString(R.string.account_edits_title)) },
+                headlineContent = { Text(context.getString(R.string.account_edits_title)) },
                 modifier = Modifier.clickable { navController.navigate(Routes.USER_EDITS) }
             )
             HorizontalDivider()
@@ -152,12 +146,12 @@ fun AccountScreen(
                     leadingContent = {
                         Icon(
                             Icons.Default.AdminPanelSettings,
-                            contentDescription = "Admin Edits",
+                            contentDescription = context.getString(R.string.account_admin_edits_title),
                             tint = MaterialTheme.colorScheme.primary,
                         )
                     },
                     headlineContent = {
-                        Text("Admin: Pending Edits", color = MaterialTheme.colorScheme.primary)
+                        Text(context.getString(R.string.account_admin_edits_title), color = MaterialTheme.colorScheme.primary)
                     },
                     modifier = Modifier.clickable { navController.navigate(Routes.ADMIN_EDITS) }
                 )

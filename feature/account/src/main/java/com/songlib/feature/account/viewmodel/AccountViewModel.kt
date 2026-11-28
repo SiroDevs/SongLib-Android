@@ -1,13 +1,16 @@
 package com.songlib.feature.account.viewmodel
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.songlib.core.ui.R
 import com.songlib.core.common.entity.AuthState
 import com.songlib.core.data.repos.DraftRepo
 import com.songlib.core.data.repos.EditorRepo
 import com.songlib.core.data.repos.PrefsRepo
 import com.songlib.core.data.repos.UserRepo
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,6 +27,7 @@ data class UserProfileState(
 
 @HiltViewModel
 class AccountViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val userRepo: UserRepo,
     private val prefsRepo: PrefsRepo,
     private val draftRepo: DraftRepo,
@@ -47,11 +51,11 @@ class AccountViewModel @Inject constructor(
         _profile.value = readProfileFromPrefs()
     }
 
-    fun loginOrRegister(googleId: String, email: String, name: String, photoUrl: String) {
+    fun loginOrRegister() {
         viewModelScope.launch {
             _authState.value = AuthState.Loading
             try {
-                val userId = userRepo.loginOrRegister(googleId, email, name, photoUrl)
+                val userId = userRepo.loginOrRegister()
                 draftRepo.syncDraftsToRemote(userId)
                 editorRepo.syncEditsToRemote(userId)
                 editorRepo.syncEditStatuses(userId)
@@ -59,7 +63,7 @@ class AccountViewModel @Inject constructor(
                 refreshProfile()
                 _authState.value = AuthState.Success(userId)
             } catch (e: Exception) {
-                _authState.value = AuthState.Error(e.message ?: "Login failed")
+                _authState.value = AuthState.Error(e.message ?: context.getString(R.string.sign_in_failed))
             }
         }
     }

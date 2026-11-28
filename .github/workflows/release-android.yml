@@ -39,12 +39,13 @@ jobs:
     env:
       VERSION_NAME: ${{ needs.check-version.outputs.version_name }}
       VERSION_CODE: ${{ needs.check-version.outputs.version_code }}
-      GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
       SONGLIB_API_KEY: ${{ secrets.SONGLIB_API_KEY }}
+      KEYCLOAK_ISSUER_URL: ${{ vars.KEYCLOAK_ISSUER_URL }}
+      KEYCLOAK_ANDROID_CLIENT_ID: ${{ vars.KEYCLOAK_ANDROID_CLIENT_ID }}
       PAYSTACK_SECRET_KEY: ${{ secrets.PAYSTACK_SECRET_KEY }}
       SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
     steps:
@@ -65,16 +66,17 @@ jobs:
         id: signing
         run: bash .github/scripts/configure_release_signing.sh
 
-      - name: Configure Firebase and local Gradle properties
+      - name: Configure Keycloak and local Gradle properties
         run: |
           set -euo pipefail
-          if [ -z "$GOOGLE_SERVICE_ACCOUNT_JSON" ]; then
-            echo "::error::GOOGLE_SERVICE_ACCOUNT_JSON is missing from GitHub Actions secrets."
+          if [ -z "$KEYCLOAK_ISSUER_URL" ] || [ -z "$KEYCLOAK_ANDROID_CLIENT_ID" ]; then
+            echo "::error::Set KEYCLOAK_ISSUER_URL and KEYCLOAK_ANDROID_CLIENT_ID repository variables before releasing."
             exit 1
           fi
-          printf '%s' "$GOOGLE_SERVICE_ACCOUNT_JSON" > app/google-services.json
           printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
           printf 'SONGLIB_API_KEY=%s\n' "$SONGLIB_API_KEY" >> local.properties
+          printf 'KEYCLOAK_ISSUER_URL=%s\n' "$KEYCLOAK_ISSUER_URL" >> local.properties
+          printf 'KEYCLOAK_ANDROID_CLIENT_ID=%s\n' "$KEYCLOAK_ANDROID_CLIENT_ID" >> local.properties
           printf 'PAYSTACK_SECRET_KEY=%s\n' "$PAYSTACK_SECRET_KEY" >> local.properties
           printf 'SENTRY_AUTH_TOKEN=%s\n' "$SENTRY_AUTH_TOKEN" >> local.properties
 
@@ -102,9 +104,9 @@ jobs:
           path: out/SongLib_${{ needs.check-version.outputs.version_name }}.aab
           if-no-files-found: error
 
-      - name: Remove signing and Firebase material
+      - name: Remove signing and local build configuration
         if: always()
-        run: rm -f keystore/key.properties keystore/release.jks local.properties app/google-services.json
+        run: rm -f keystore/key.properties keystore/release.jks local.properties
 
   publish-play:
     name: Publish to Google Play

@@ -15,6 +15,7 @@ object ApiConstants {
     const val USER_EDITS = "${API_VERSION}edits"
     const val REPORTS = "${API_VERSION}reports"
     const val USERS = "${API_VERSION}users"
+    const val AUTH_SESSION = "${API_VERSION}auth/session"
     const val ORGANISATIONS = "${API_VERSION}organisations"
     const val LISTINGS = "${API_VERSION}listings"
     const val LIKES_TOGGLE = "${API_VERSION}songs/likes/toggle"

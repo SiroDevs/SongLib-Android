@@ -44,7 +44,7 @@ internal fun NavGraphBuilder.secondaryNavigationGraph(
     prefsRepo: PrefsRepo,
     mainViewModel: MainViewModel,
     onSignInRequest: (
-        callback: (googleId: String, email: String, name: String, photo: String) -> Unit,
+        callback: () -> Unit,
         onError: (message: String) -> Unit,
     ) -> Unit,
 ) {

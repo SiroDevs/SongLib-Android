@@ -1,5 +1,7 @@
 package com.songlib.core.network.di
 
+import android.content.Context
+import com.songlib.core.network.auth.KeycloakAuthStateStore
 import com.songlib.core.network.services.PaystackService
 import com.songlib.core.network.services.SongLibService
 import com.songlib.core.common.utils.ApiConstants
@@ -8,6 +10,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.Reusable
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
@@ -22,16 +25,23 @@ import javax.inject.Named
 object NetworkModule {
     @Provides
     @Reusable
-    fun provideOkHttpClient(): OkHttpClient {
-        val apiKeyInterceptor = Interceptor { chain ->
-            val request = chain.request().newBuilder()
-                .addHeader("x-api-key", BuildConfig.SonglibApiKey)
-                .build()
-            chain.proceed(request)
+    @Named("songlibApiClient")
+    fun provideSonglibOkHttpClient(
+        @ApplicationContext context: Context,
+        authStateStore: KeycloakAuthStateStore,
+    ): OkHttpClient {
+        val authInterceptor = Interceptor { chain ->
+            val requestBuilder = chain.request().newBuilder()
+            if (BuildConfig.SonglibApiKey.isNotBlank()) {
+                requestBuilder.addHeader("x-api-key", BuildConfig.SonglibApiKey)
+            }
+            authStateStore.freshAccessToken(context)?.let { token ->
+                requestBuilder.addHeader("Authorization", "Bearer $token")
+            }
+            chain.proceed(requestBuilder.build())
         }
-
         return OkHttpClient.Builder()
-            .addInterceptor(apiKeyInterceptor)
+            .addInterceptor(authInterceptor)
             .addInterceptor(
                 HttpLoggingInterceptor().apply {
                     level = if (BuildConfig.DEBUG) {
@@ -46,6 +56,11 @@ object NetworkModule {
 
     @Provides
     @Reusable
+    @Named("paystackApiClient")
+    fun providePaystackOkHttpClient(): OkHttpClient = OkHttpClient.Builder().build()
+
+    @Provides
+    @Reusable
     fun provideSonglibApiService(
         @Named("songlibApi") retrofit: Retrofit
     ): SongLibService {
@@ -55,7 +70,9 @@ object NetworkModule {
     @Provides
     @Named("songlibApi")
     @Reusable
-    fun provideSonglibApi(okHttpClient: OkHttpClient): Retrofit {
+    fun provideSonglibApi(
+        @Named("songlibApiClient") okHttpClient: OkHttpClient
+    ): Retrofit {
         return Retrofit.Builder()
             .baseUrl(ApiConstants.SONGLIB_BASE)
             .addConverterFactory(GsonConverterFactory.create())
@@ -74,7 +91,9 @@ object NetworkModule {
     @Provides
     @Named("paystackApi")
     @Reusable
-    fun providePaystackApi(okHttpClient: OkHttpClient): Retrofit {
+    fun providePaystackApi(
+        @Named("paystackApiClient") okHttpClient: OkHttpClient
+    ): Retrofit {
         return Retrofit.Builder()
             .baseUrl(ApiConstants.PAYSTACK_BASE_URL)
             .addConverterFactory(GsonConverterFactory.create())

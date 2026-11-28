@@ -26,13 +26,10 @@ hiltNav = "1.4.0"
 hiltWork = "1.4.0"
 workmanager = "2.11.2"
 coil = "2.7.0"
-googleServices = "4.5.0"
-credentials = "1.6.0"
-googleid = "1.2.0"
+appauth = "0.11.1"
 appcompat = "1.8.0"
 material = "1.14.0"
 splashscreen = "1.2.0"
-firebaseBom = "34.18.0"
 zxing = "3.5.3"
 
 [libraries]
@@ -74,11 +71,7 @@ androidx-hilt-work = { module = "androidx.hilt:hilt-work", version.ref = "hiltWo
 androidx-hilt-compiler = { module = "androidx.hilt:hilt-compiler", version.ref = "hiltWork" }
 hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hilt" }
 coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coil" }
-androidx-credentials = { module = "androidx.credentials:credentials", version.ref = "credentials" }
-androidx-credentials-play-services-auth = { module = "androidx.credentials:credentials-play-services-auth", version.ref = "credentials" }
-google-identity-googleid = { module = "com.google.android.libraries.identity.googleid:googleid", version.ref = "googleid" }
-firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
-firebase-auth = { module = "com.google.firebase:firebase-auth" }
+openid-appauth = { module = "net.openid:appauth", version.ref = "appauth" }
 androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "splashscreen" }
 zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 
@@ -89,7 +82,6 @@ kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "ko
 dagger-hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 devtools-ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 io-sentry = { id = "io.sentry.android.gradle", version.ref = "sentry" }
-google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 
 # Convention plugin aliases (defined in build-logic)

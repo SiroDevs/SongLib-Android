@@ -7,8 +7,7 @@ plugins {
     alias(libs.plugins.devtools.ksp)
     alias(libs.plugins.kotlin.serialization)
     id("kotlin-parcelize")
-    alias(libs.plugins.io.sentry)
-    alias(libs.plugins.google.services)
+    alias(libs.plugins.io.sentry) apply false
 }
 
 val keystoreProperties = Properties()
@@ -42,6 +41,17 @@ if (localPropertiesFile.exists()) {
     localProperties.load(localPropertiesFile.inputStream())
 }
 
+val fdroidBuild = providers.gradleProperty("fdroidBuild").isPresent
+val keycloakIssuerUrl = providers.gradleProperty("keycloakIssuerUrl").orNull
+    ?: localProperties.getProperty("KEYCLOAK_ISSUER_URL", "")
+val keycloakClientId = providers.gradleProperty("keycloakClientId").orNull
+    ?: localProperties.getProperty("KEYCLOAK_ANDROID_CLIENT_ID", "")
+fun String.asBuildConfigString(): String = "\"${replace("\\", "\\\\").replace("\"", "\\\"")}\""
+
+if (!fdroidBuild) {
+    pluginManager.apply("io.sentry.android.gradle")
+}
+
 android {
     compileSdk = 37
 
@@ -51,6 +61,9 @@ android {
         versionName = "1.0.880"
         minSdk = 26
         targetSdk = 37
+        buildConfigField("String", "KeycloakIssuerUrl", keycloakIssuerUrl.asBuildConfigString())
+        buildConfigField("String", "KeycloakClientId", keycloakClientId.asBuildConfigString())
+        manifestPlaceholders["appAuthRedirectScheme"] = "com.songlib"
 
         multiDexEnabled = true
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -72,6 +85,7 @@ android {
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
             isDebuggable = true
+            manifestPlaceholders["appAuthRedirectScheme"] = "com.songlib.dev"
         }
         getByName("release") {
             isMinifyEnabled = true
@@ -148,14 +162,7 @@ dependencies {
     implementation(libs.androidx.hilt.work)
     ksp(libs.androidx.hilt.compiler)
 
-    // Google Sign-In (Credential Manager)
-    implementation(libs.androidx.credentials)
-    implementation(libs.androidx.credentials.play.services.auth)
-    implementation(libs.google.identity.googleid)
-
-    // Firebase Auth
-    implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.auth)
+    implementation(libs.openid.appauth)
 
     // Testing
     testImplementation(libs.junit)
@@ -166,10 +173,12 @@ dependencies {
     debugImplementation(libs.androidx.ui.test.manifest)
 }
 
-sentry {
-    debug.set(true)
-    org.set("futuristicken")
-    projectName.set("songlib-android")
-    includeSourceContext.set(true)
-    authToken.set(localProperties.getProperty("SENTRY_AUTH_TOKEN"))
+if (!fdroidBuild) {
+    sentry {
+        debug.set(true)
+        org.set("futuristicken")
+        projectName.set("songlib-android")
+        includeSourceContext.set(true)
+        authToken.set(localProperties.getProperty("SENTRY_AUTH_TOKEN"))
+    }
 }

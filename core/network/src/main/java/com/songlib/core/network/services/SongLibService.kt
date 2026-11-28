@@ -101,6 +101,9 @@ interface SongLibService {
     @GET("${ApiConstants.USERS}/{userId}")
     suspend fun getUser(@Path("userId") userId: Int): UserDto
 
+    @POST(ApiConstants.AUTH_SESSION)
+    suspend fun createAuthSession(): UserDto
+
     @POST(ApiConstants.USERS)
     suspend fun createUser(@Body user: UserDto): UserDto
 
