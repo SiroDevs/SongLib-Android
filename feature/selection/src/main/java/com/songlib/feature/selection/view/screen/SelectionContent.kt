@@ -26,7 +26,7 @@ fun SelectionContent(
             .background(color = MaterialTheme.colorScheme.surface)
     ) {
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 150.dp),
+            columns = GridCells.Fixed(2),
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 2.dp)
         ) {
@@ -34,7 +34,7 @@ fun SelectionContent(
                 SongBook(
                     item = book,
                     onClick = { onBookClick(book) },
-                    modifier = Modifier.height(100.dp)
+                    modifier = Modifier.height(132.dp)
                 )
             }
         }

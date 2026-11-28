@@ -38,7 +38,7 @@ fun SelectionSkeleton() {
                 .background(color = MaterialTheme.colorScheme.surface)
         ) {
             LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = 150.dp),
+                columns = GridCells.Fixed(2),
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(horizontal = 2.dp)
             ) {
@@ -54,6 +54,7 @@ private fun SongBookSkeleton() {
     Box(
         modifier = Modifier
             .fillMaxWidth()
+            .height(132.dp)
             .padding(horizontal = 5.dp, vertical = 5.dp)
             .clip(RoundedCornerShape(10.dp))
             .border(
@@ -62,7 +63,8 @@ private fun SongBookSkeleton() {
                 shape = RoundedCornerShape(10.dp),
             )
             .background(brush)
-            .padding(horizontal = 10.dp, vertical = 10.dp)
+            .padding(horizontal = 10.dp, vertical = 10.dp),
+        contentAlignment = Alignment.CenterStart,
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
