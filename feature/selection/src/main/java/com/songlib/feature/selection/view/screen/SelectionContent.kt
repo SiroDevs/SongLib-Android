@@ -12,6 +12,7 @@ import com.songlib.core.database.model.BookEntity
 import com.songlib.core.ui.sample.SampleSelectableBooks
 import com.songlib.core.common.entity.*
 import com.songlib.core.ui.components.listitems.SongBook
+import com.songlib.core.ui.components.listitems.selectionGridCells
 
 @Composable
 fun SelectionContent(
@@ -19,22 +20,22 @@ fun SelectionContent(
     onBookClick: (Selectable<BookEntity>) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Box(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
             .padding(2.dp)
             .background(color = MaterialTheme.colorScheme.surface)
     ) {
         LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
+            columns = selectionGridCells(maxWidth),
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 2.dp)
+            contentPadding = PaddingValues(start = 5.dp, end= 5.dp, bottom = 50.dp)
         ) {
             items(books) { book ->
                 SongBook(
                     item = book,
                     onClick = { onBookClick(book) },
-                    modifier = Modifier.height(132.dp)
+                    modifier = Modifier.height(100.dp)
                 )
             }
         }

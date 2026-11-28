@@ -1,5 +1,6 @@
 package com.songlib.feature.song.presentor.view.screen
 
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import com.songlib.core.database.model.ListingUi
 import com.songlib.core.database.model.SongEntity
@@ -9,6 +10,7 @@ import com.songlib.feature.song.presentor.view.components.ReportSongDialog
 import com.songlib.feature.song.presentor.view.components.SongShareSheet
 
 // Renders the presenter's report, listing, and share overlays.
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun PresenterOverlays(
     showReportDialog: Boolean,

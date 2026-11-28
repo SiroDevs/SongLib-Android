@@ -1,11 +1,11 @@
 package com.songlib.navigation
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.weight
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -92,6 +92,7 @@ internal fun rememberAdaptiveOrigin(
 }
 
 // Reuses the existing source destination and its view model in the left pane.
+@SuppressLint("UnrememberedGetBackStackEntry")
 @Composable
 internal fun AdaptiveListPane(
     navController: NavHostController,
