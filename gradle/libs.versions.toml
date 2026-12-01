@@ -26,7 +26,6 @@ hiltNav = "1.4.0"
 hiltWork = "1.4.0"
 workmanager = "2.11.2"
 coil = "2.7.0"
-appauth = "0.11.1"
 appcompat = "1.8.0"
 material = "1.14.0"
 splashscreen = "1.2.0"
@@ -71,7 +70,6 @@ androidx-hilt-work = { module = "androidx.hilt:hilt-work", version.ref = "hiltWo
 androidx-hilt-compiler = { module = "androidx.hilt:hilt-compiler", version.ref = "hiltWork" }
 hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hilt" }
 coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coil" }
-openid-appauth = { module = "net.openid:appauth", version.ref = "appauth" }
 androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "splashscreen" }
 zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 

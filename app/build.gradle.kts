@@ -1,4 +1,5 @@
 import java.util.Properties
+import io.sentry.android.gradle.extensions.SentryPluginExtension
 
 plugins {
     alias(libs.plugins.android.application)
@@ -42,11 +43,6 @@ if (localPropertiesFile.exists()) {
 }
 
 val fdroidBuild = providers.gradleProperty("fdroidBuild").isPresent
-val keycloakIssuerUrl = providers.gradleProperty("keycloakIssuerUrl").orNull
-    ?: localProperties.getProperty("KEYCLOAK_ISSUER_URL", "")
-val keycloakClientId = providers.gradleProperty("keycloakClientId").orNull
-    ?: localProperties.getProperty("KEYCLOAK_ANDROID_CLIENT_ID", "")
-fun String.asBuildConfigString(): String = "\"${replace("\\", "\\\\").replace("\"", "\\\"")}\""
 
 if (!fdroidBuild) {
     pluginManager.apply("io.sentry.android.gradle")
@@ -57,13 +53,10 @@ android {
 
     defaultConfig {
         applicationId = "com.songlib"
-        versionCode = 880
-        versionName = "1.0.880"
+        versionCode = 881
+        versionName = "1.0.881"
         minSdk = 26
         targetSdk = 37
-        buildConfigField("String", "KeycloakIssuerUrl", keycloakIssuerUrl.asBuildConfigString())
-        buildConfigField("String", "KeycloakClientId", keycloakClientId.asBuildConfigString())
-        manifestPlaceholders["appAuthRedirectScheme"] = "com.songlib"
 
         multiDexEnabled = true
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -85,7 +78,6 @@ android {
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
             isDebuggable = true
-            manifestPlaceholders["appAuthRedirectScheme"] = "com.songlib.dev"
         }
         getByName("release") {
             isMinifyEnabled = true
@@ -162,8 +154,6 @@ dependencies {
     implementation(libs.androidx.hilt.work)
     ksp(libs.androidx.hilt.compiler)
 
-    implementation(libs.openid.appauth)
-
     // Testing
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
@@ -174,7 +164,7 @@ dependencies {
 }
 
 if (!fdroidBuild) {
-    sentry {
+    extensions.configure<SentryPluginExtension> {
         debug.set(true)
         org.set("futuristicken")
         projectName.set("songlib-android")

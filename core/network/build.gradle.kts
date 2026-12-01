@@ -25,7 +25,6 @@ dependencies {
     api(project(":core:common"))
     api(project(":core:database"))
 
-    api(libs.openid.appauth)
     implementation(libs.squareup.retrofit)
     implementation(libs.squareup.retrofit.gson)
     implementation(libs.squareup.okhttp3.logging)

@@ -43,10 +43,6 @@ internal fun NavGraphBuilder.secondaryNavigationGraph(
     themeRepo: ThemeRepo,
     prefsRepo: PrefsRepo,
     mainViewModel: MainViewModel,
-    onSignInRequest: (
-        callback: () -> Unit,
-        onError: (message: String) -> Unit,
-    ) -> Unit,
 ) {
     composable(
         route = Routes.SELECTION_ROUTE_PATTERN,
@@ -122,7 +118,7 @@ internal fun NavGraphBuilder.secondaryNavigationGraph(
     }
     composable(Routes.ACCOUNT) {
         val viewModel: AccountViewModel = hiltViewModel()
-        AccountScreen(navController, viewModel, onSignInRequested = onSignInRequest)
+        AccountScreen(navController, viewModel)
     }
     composable(Routes.USER_EDITS) {
         val viewModel: EditsViewModel = hiltViewModel()

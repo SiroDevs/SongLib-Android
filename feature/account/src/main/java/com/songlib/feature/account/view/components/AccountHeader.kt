@@ -21,7 +21,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import coil.compose.AsyncImage
+import com.songlib.core.ui.R
 import com.songlib.feature.account.viewmodel.AccountViewModel
 import com.songlib.feature.account.viewmodel.UserProfileState
 
@@ -39,7 +41,7 @@ fun AccountHeader(profile: UserProfileState) {
             if (profile.isLoggedIn && profile.photoUrl.isNotEmpty()) {
                 AsyncImage(
                     model = profile.photoUrl,
-                    contentDescription = "Profile photo",
+                    contentDescription = stringResource(R.string.account_profile_photo),
                     modifier = Modifier
                         .size(56.dp)
                         .clip(CircleShape)
@@ -55,7 +57,9 @@ fun AccountHeader(profile: UserProfileState) {
 
             if (profile.isLoggedIn) {
                 Column {
-                    Text(profile.name, style = MaterialTheme.typography.titleMedium)
+                    if (profile.name.isNotBlank()) {
+                        Text(profile.name, style = MaterialTheme.typography.titleMedium)
+                    }
                     Text(
                         text = profile.email,
                         style = MaterialTheme.typography.bodySmall,
@@ -64,7 +68,7 @@ fun AccountHeader(profile: UserProfileState) {
                 }
             } else {
                 Text(
-                    text = "Sign in to sync your drafts and submit song edits.",
+                    text = stringResource(R.string.account_sign_in_prompt),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Start,

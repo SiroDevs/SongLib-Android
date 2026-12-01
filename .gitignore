@@ -25,6 +25,7 @@ local.properties
 # Eclipse project files
 .classpath
 .project
+.qz
 
 # Windows thumbnail db
 .DS_Store

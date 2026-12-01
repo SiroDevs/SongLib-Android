@@ -21,7 +21,7 @@ This guide covers everything you need to get the Android app built and running.
 - **Song listings** — create custom playlists / sets for a service
 - **Search and view history** — jump back to recently viewed songs and past searches
 - **Song editing** — logged-in users can submit corrections; admins review and approve them
-- **Keycloak sign-in** — optional account for syncing drafts and edits across devices
+- **Passwordless email sign-in** — use a one-time email code to sync drafts and edits across devices
 - **Donation support** — PesaPal payment flow for supporting the project
 - **Cloud-backed** — MongoDB database with a Node.js/TypeScript API on Vercel
 
@@ -54,7 +54,7 @@ This guide covers everything you need to get the Android app built and running.
 - [Getting started](#getting-started)
   - [1. Clone the repository](#1-clone-the-repository)
   - [2. Create local.properties](#2-create-localproperties)
-  - [3. Configure Keycloak](#3-configure-keycloak)
+  - [3. Configure API sign-in](#3-configure-api-sign-in)
   - [4. Run the app](#4-run-the-app)
   - [5. Release builds (optional)](#5-release-builds-optional)
 - [Contributing](#contributing)
@@ -71,7 +71,7 @@ This guide covers everything you need to get the Android app built and running.
 | Local database | Room (schema version 4) |
 | Networking | Retrofit 2 + OkHttp |
 | Background sync | WorkManager |
-| Authentication | Keycloak OpenID Connect via AppAuth |
+| Authentication | Passwordless email codes via the SongLib API |
 | Error monitoring | Sentry |
 | Min SDK | 26 (Android 8.0) |
 | Target / Compile SDK | 37 |
@@ -85,7 +85,7 @@ Before you start, make sure you have the following:
 - **Android Studio** Hedgehog (2023.1.1) or newer
 - **JDK 17** — required by the `build-logic` convention plugins
 - **Android SDK** with API 26–37 installed (the SDK Manager inside Android Studio handles this)
-- **A Keycloak realm** with an Android public client configured for Authorization Code + PKCE. Ask the maintainer for the issuer URL and client ID.
+- **A SongLib API deployment** configured to send sign-in emails. No identity provider or Android client secret is needed.
 
 ---
 
@@ -232,27 +232,25 @@ cd SongLib
 
 ### 2. Create `local.properties`
 
-This file is gitignored. Create it at the project root and set the Android SDK path and public Keycloak client configuration:
+This file is gitignored. Create it at the project root and set the Android SDK path and app build settings:
 
 ```properties
 sdk.dir=/Users/yourname/Library/Android/sdk
-KEYCLOAK_ISSUER_URL=https://identity.example.com/realms/songlib
-KEYCLOAK_ANDROID_CLIENT_ID=songlib-android
-SONGLIB_API_KEY=optional_admin_api_key
+SONGLIB_API_KEY=api_key_matching_the_server_API_KEY
 PAYSTACK_SECRET_KEY=
 SENTRY_AUTH_TOKEN=
 ```
 
-The issuer and client ID are public values. Do not put a Keycloak client secret in the Android app. Configure the Android client as a public client with Standard Flow enabled, PKCE method S256, and redirect URIs `com.songlib:/oauth2redirect` and `com.songlib.dev:/oauth2redirect`.
+`SONGLIB_API_KEY` is needed for API write operations such as syncing drafts and edits. It must match the API server's `API_KEY`. Sign-in itself uses public auth endpoints and does not send this key.
 
-### 3. Configure Keycloak
+### 3. Configure API sign-in
 
-Create a realm and an Android client in Keycloak. Add the `openid`, `profile`, and `email` scopes. Configure an audience mapper so access tokens include `songlib-api` in `aud`; the API verifies that audience before creating a MongoDB session. Register the same issuer with a separate public client for iOS. Google, HUAWEI ID, and Apple can be configured as upstream identity providers in the realm.
+The API must have `AUTH_JWT_SECRET` set to a value of at least 32 characters, plus `GMAIL_USER` and `GMAIL_APP_PASSWORD` for sending one-time sign-in codes. The server also needs its MongoDB connection and `API_KEY` configured. The app calls `/api/v2/auth/request-code`, then `/api/v2/auth/verify-code`; codes expire after 10 minutes and can only be used once.
 
-F-Droid builds use the same Keycloak browser sign-in and do not require Firebase or Google Play services. The Sentry SDK is skipped with the F-Droid build property:
+F-Droid builds use the same email sign-in and skip the Sentry Gradle plugin:
 
 ```bash
-./gradlew -PfdroidBuild=true -PkeycloakIssuerUrl=https://identity.example.com/realms/songlib -PkeycloakClientId=songlib-android assembleRelease
+./gradlew -PfdroidBuild=true assembleRelease
 ```
 
 ### 4. Run the app

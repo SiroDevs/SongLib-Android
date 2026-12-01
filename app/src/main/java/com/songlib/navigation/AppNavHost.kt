@@ -43,10 +43,6 @@ fun AppNavHost(
     themeRepo: ThemeRepo,
     prefsRepo: PrefsRepo,
     mainViewModel: MainViewModel,
-    onSignInRequest: (
-        callback: () -> Unit,
-        onError: (message: String) -> Unit,
-    ) -> Unit,
 ) {
     val isReady by mainViewModel.isReady.collectAsState()
     val destination by mainViewModel.destination.collectAsState()
@@ -120,7 +116,6 @@ fun AppNavHost(
                     themeRepo = themeRepo,
                     prefsRepo = prefsRepo,
                     mainViewModel = mainViewModel,
-                    onSignInRequest = onSignInRequest,
                 )
             }
         }

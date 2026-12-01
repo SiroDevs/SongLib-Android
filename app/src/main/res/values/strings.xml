@@ -6,9 +6,4 @@
     <string name="navigation_drafts">Drafts</string>
     <string name="navigation_history">History</string>
     <string name="navigation_settings">Settings</string>
-    <string name="keycloak_config_missing">Sign-in is not configured. Please contact support.</string>
-    <string name="keycloak_discovery_failed">Unable to connect to the sign-in service. Try again later.</string>
-    <string name="keycloak_sign_in_cancelled">Sign-in was cancelled.</string>
-    <string name="keycloak_sign_in_failed">Sign-in failed. Please try again.</string>
-    <string name="keycloak_token_exchange_failed">Unable to complete sign-in. Please try again.</string>
 </resources>
