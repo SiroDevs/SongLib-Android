@@ -1,5 +1,6 @@
 package com.songlib.feature.account.view.screen
 
+import android.annotation.SuppressLint
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -43,6 +44,7 @@ import com.songlib.feature.account.view.components.EmailSignInDialog
 import com.songlib.feature.account.viewmodel.AccountViewModel
 import com.songlib.feature.account.viewmodel.SignInStep
 
+@SuppressLint("LocalContextGetResourceValueCall")
 @Composable
 fun AccountScreen(
     navController: NavHostController,
@@ -134,7 +136,7 @@ fun AccountScreen(
         }
     ) { padding ->
         Column(modifier = Modifier.padding(padding)) {
-            AccountHeader(profile = profile)
+            AccountHeader(profile = profile, onSignInClick = viewModel::openSignIn)
             HorizontalDivider()
 
             ListItem(

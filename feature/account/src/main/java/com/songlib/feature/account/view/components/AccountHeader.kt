@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
@@ -23,14 +24,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import coil.compose.AsyncImage
-import com.songlib.core.ui.R
-import com.songlib.feature.account.viewmodel.AccountViewModel
+import com.songlib.feature.account.R
 import com.songlib.feature.account.viewmodel.UserProfileState
 
 
 @Composable
-fun AccountHeader(profile: UserProfileState) {
-    Card(modifier = Modifier.fillMaxWidth().padding(5.dp)) {
+fun AccountHeader(profile: UserProfileState, onSignInClick: () -> Unit) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(5.dp)
+            .clickable(enabled = !profile.isLoggedIn, onClick = onSignInClick),
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()

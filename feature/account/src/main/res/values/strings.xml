@@ -1,0 +1,4 @@
+<resources>
+    <string name="account_profile_photo">Profile photo</string>
+    <string name="account_sign_in_prompt">Sign in to sync your drafts and submit song edits.</string>
+</resources>

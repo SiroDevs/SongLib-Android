@@ -18,8 +18,6 @@
     <string name="account_admin_edits_title">Admin: Pending Edits</string>
     <string name="sign_in_failed">Sign-in failed. Please try again.</string>
     <string name="account_welcome_generic">Welcome! 👋</string>
-    <string name="account_profile_photo">Profile photo</string>
-    <string name="account_sign_in_prompt">Sign in to sync your drafts and submit song edits.</string>
     <string name="account_sign_in_email_title">Sign in with email</string>
     <string name="account_sign_in_email_message">Enter your email and we\'ll send you a sign-in code. No password needed.</string>
     <string name="account_email_label">Email</string>
