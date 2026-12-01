@@ -43,6 +43,7 @@ internal fun NavGraphBuilder.secondaryNavigationGraph(
     themeRepo: ThemeRepo,
     prefsRepo: PrefsRepo,
     mainViewModel: MainViewModel,
+    showPrivacyPolicy: Boolean,
 ) {
     composable(
         route = Routes.SELECTION_ROUTE_PATTERN,
@@ -77,7 +78,13 @@ internal fun NavGraphBuilder.secondaryNavigationGraph(
     }
     composable(Routes.SETTINGS) {
         val viewModel: SettingsViewModel = hiltViewModel()
-        SettingsScreen(navController, viewModel, themeRepo) { mainViewModel.reset() }
+        SettingsScreen(
+            navController = navController,
+            settViewModel = viewModel,
+            themeRepo = themeRepo,
+            showPrivacyPolicy = showPrivacyPolicy,
+            onReset = mainViewModel::reset,
+        )
     }
     composable(Routes.HOW_IT_WORKS) { HowItWorksScreen(navController) }
     composable(Routes.HELP) { HelpScreen(navController) }

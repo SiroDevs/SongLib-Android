@@ -48,6 +48,7 @@ fun SettingsScreen(
     navController: NavHostController,
     settViewModel: SettingsViewModel,
     themeRepo: ThemeRepo,
+    showPrivacyPolicy: Boolean,
     onReset: () -> Unit,
 ) {
     val theme = themeRepo.selectedTheme
@@ -197,7 +198,7 @@ fun SettingsScreen(
             )
             HorizontalDivider()
 
-            LegalPolicySection()
+            if (showPrivacyPolicy) LegalPolicySection()
             AlsoBySiroDevs()
         }
     }

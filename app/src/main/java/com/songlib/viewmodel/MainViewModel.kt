@@ -3,6 +3,7 @@ package com.songlib.viewmodel
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.songlib.BuildConfig
 import com.songlib.core.common.utils.LegalUrls
 import com.songlib.core.data.repos.PrefsRepo
 import com.songlib.core.data.worker.SyncScheduler
@@ -35,7 +36,9 @@ class MainViewModel @Inject constructor(
                 prefsRepo.installDate = System.currentTimeMillis()
             }
 
-            if (prefsRepo.hasAcceptedPrivacyPolicy(LegalUrls.PRIVACY_POLICY_VERSION)) {
+            if (!BuildConfig.REQUIRE_PRIVACY_AGREEMENT ||
+                prefsRepo.hasAcceptedPrivacyPolicy(LegalUrls.PRIVACY_POLICY_VERSION)
+            ) {
                 initializeContent()
             } else {
                 _destination.value = Destination.LegalAgreement

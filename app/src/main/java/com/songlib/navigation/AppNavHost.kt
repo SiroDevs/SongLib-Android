@@ -29,6 +29,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.songlib.BuildConfig
 import com.songlib.core.common.utils.Routes
 import com.songlib.core.data.repos.PrefsRepo
 import com.songlib.core.data.repos.ThemeRepo
@@ -127,6 +128,7 @@ fun AppNavHost(
                     themeRepo = themeRepo,
                     prefsRepo = prefsRepo,
                     mainViewModel = mainViewModel,
+                    showPrivacyPolicy = BuildConfig.REQUIRE_PRIVACY_AGREEMENT,
                 )
             }
         }

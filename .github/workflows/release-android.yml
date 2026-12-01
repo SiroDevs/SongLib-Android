@@ -81,7 +81,7 @@ jobs:
           printf 'SENTRY_AUTH_TOKEN=%s\n' "$SENTRY_AUTH_TOKEN" >> local.properties
 
       - name: Build release APK and app bundle
-        run: ./gradlew --no-daemon :app:assembleRelease :app:bundleRelease
+        run: ./gradlew --no-daemon :app:assemblePlayRelease :app:bundlePlayRelease
 
       - name: Verify packages and signing certificates
         env:

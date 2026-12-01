@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-apk_source=app/build/outputs/apk/release/app-release.apk
-aab_source=app/build/outputs/bundle/release/app-release.aab
+apk_source=app/build/outputs/apk/play/release/app-play-release.apk
+aab_source=app/build/outputs/bundle/playRelease/app-play-release.aab
 if [ ! -f "$apk_source" ] || [ ! -f "$aab_source" ]; then
   echo "::error::Expected release APK or AAB was not produced."
   find app/build/outputs -type f \( -name '*.apk' -o -name '*.aab' \) -print || true

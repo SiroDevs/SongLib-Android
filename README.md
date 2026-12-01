@@ -250,7 +250,7 @@ The API must have `AUTH_JWT_SECRET` set to a value of at least 32 characters, pl
 F-Droid builds use the same email sign-in and skip the Sentry Gradle plugin:
 
 ```bash
-./gradlew -PfdroidBuild=true assembleRelease
+./gradlew -PfdroidBuild=true :app:assemblePlayRelease
 ```
 
 ### 4. Run the app
@@ -259,10 +259,10 @@ Open the project in Android Studio. Gradle sync will run automatically. Once it 
 
 ```bash
 # Or from the command line:
-./gradlew :app:installDebug
+./gradlew :app:installPlayDebug
 ```
 
-The `debug` build variant uses the application ID `com.songlib.dev`, so it installs alongside the production Play Store build without conflict.
+The `playDebug` build variant uses the application ID `com.songlib.dev`, so it installs alongside the production Play Store build without conflict.
 
 On first launch the app will go through the songbook selection flow, then trigger a background sync via WorkManager to fetch books and songs from the live API. You need a network connection for this initial sync — after that the app works fully offline.
 
@@ -282,9 +282,12 @@ KEY_PASSWORD=your_key_password
 Then build:
 
 ```bash
-./gradlew :app:bundleRelease    # AAB for Play Store
-./gradlew :app:assembleRelease  # APK for direct install
+./gradlew :app:bundlePlayRelease     # AAB for Play Store
+./gradlew :app:assemblePlayRelease   # APK for direct install
+./gradlew :app:assembleHuaweiRelease # APK for Huawei AppGallery
 ```
+
+Only the Huawei variant displays the first-launch privacy agreement and its Settings entry.
 
 The GitHub Actions release pipeline builds on pushes to `stable` when the app version advances, then publishes the AAB to Google Play and the APK to GitHub Releases. It also supports manual runs from the Actions tab. Configure these repository secrets:
 
