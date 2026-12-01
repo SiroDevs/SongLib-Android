@@ -1,23 +1,23 @@
 package com.songlib.feature.account.view.screen
 
-import android.annotation.SuppressLint
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.Checklist
-import androidx.compose.material.icons.filled.DeleteForever
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Login
-import androidx.compose.material.icons.filled.Logout
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -28,9 +28,14 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
@@ -38,26 +43,37 @@ import com.songlib.core.common.entity.AuthState
 import com.songlib.core.common.utils.Routes
 import com.songlib.core.ui.R
 import com.songlib.core.ui.components.action.AppTopBar
+import com.songlib.feature.account.R as AccountR
 import com.songlib.feature.account.view.components.AccountHeader
+import com.songlib.feature.account.view.components.AccountSheet
 import com.songlib.feature.account.view.components.ConfirmActionDialog
-import com.songlib.feature.account.view.components.EmailSignInDialog
 import com.songlib.feature.account.viewmodel.AccountViewModel
 import com.songlib.feature.account.viewmodel.SignInStep
 
-@SuppressLint("LocalContextGetResourceValueCall")
 @Composable
 fun AccountScreen(
     navController: NavHostController,
     viewModel: AccountViewModel = hiltViewModel(),
+    onEditClick: () -> Unit = {}, // TODO: assign the edit action
 ) {
     val authState by viewModel.authState.collectAsState()
     val profile by viewModel.profile.collectAsState()
     val signIn by viewModel.signIn.collectAsState()
     val context = LocalContext.current
-    var showSignOutConfirm by remember { mutableStateOf(false) }
+
+    var showSheet by rememberSaveable { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
+    var shownStep by remember { mutableStateOf(SignInStep.Email) }
+
+    // The VM resets sign-in state to Closed on success; hold on to the last real step for the sheet
+    LaunchedEffect(signIn.step) {
+        if (signIn.step != SignInStep.Closed) shownStep = signIn.step
+    }
 
     LaunchedEffect(authState) {
+        // Code verified (Loading) or sign-in finished (Success): the sheet's job is done
+        if (authState is AuthState.Loading || authState is AuthState.Success) showSheet = false
+
         if (authState is AuthState.Success) {
             val welcome = if (profile.name.isBlank()) {
                 context.getString(R.string.account_welcome_generic)
@@ -71,36 +87,46 @@ fun AccountScreen(
         }
     }
 
-    if (signIn.step != SignInStep.Closed) {
-        EmailSignInDialog(
-            state = signIn,
+    fun openSheet() {
+        if (!profile.isLoggedIn) {
+            shownStep = SignInStep.Email
+            viewModel.openSignIn()
+        }
+        showSheet = true
+    }
+
+    fun closeSheet() {
+        showSheet = false
+        if (!profile.isLoggedIn) viewModel.dismissSignIn()
+    }
+
+    if (showSheet) {
+        AccountSheet(
+            profile = profile,
+            signIn = signIn,
+            shownStep = shownStep,
             onSubmitEmail = viewModel::submitEmail,
             onSubmitCode = viewModel::submitCode,
             onResendCode = viewModel::resendCode,
             onChangeEmail = viewModel::changeEmail,
-            onDismiss = viewModel::dismissSignIn,
-        )
-    }
-
-    if (showSignOutConfirm) {
-        ConfirmActionDialog(
-            title = context.getString(R.string.account_sign_out_confirmation_title),
-            message = context.getString(R.string.account_sign_out_confirmation_message),
-            confirmLabel = context.getString(R.string.account_sign_out),
-            onConfirm = {
-                showSignOutConfirm = false
+            onSignOut = {
+                showSheet = false
                 viewModel.signOut()
                 Toast.makeText(context, R.string.account_signed_out, Toast.LENGTH_SHORT).show()
             },
-            onDismiss = { showSignOutConfirm = false },
+            onDeleteAccount = {
+                showSheet = false
+                showDeleteConfirm = true
+            },
+            onDismiss = ::closeSheet,
         )
     }
 
     if (showDeleteConfirm) {
         ConfirmActionDialog(
-            title = context.getString(R.string.account_delete_confirmation_title),
-            message = context.getString(R.string.account_delete_confirmation_message),
-            confirmLabel = context.getString(R.string.account_delete),
+            title = stringResource(R.string.account_delete_confirmation_title),
+            message = stringResource(R.string.account_delete_confirmation_message),
+            confirmLabel = stringResource(R.string.account_delete),
             onConfirm = {
                 showDeleteConfirm = false
                 viewModel.deleteAccount { isDeleted ->
@@ -115,84 +141,81 @@ fun AccountScreen(
     Scaffold(
         topBar = {
             AppTopBar(
-                title = context.getString(R.string.account_title),
+                title = "",
                 showGoBack = true,
                 onNavIconClick = { navController.popBackStack() },
                 actions = {
-                    val isLoading = authState is AuthState.Loading
-                    if (isLoading) {
-                        CircularProgressIndicator(modifier = Modifier.size(20.dp))
-                    } else if (profile.isLoggedIn) {
-                        IconButton(onClick = { showSignOutConfirm = true }) {
-                            Icon(Icons.Default.Logout, contentDescription = context.getString(R.string.account_sign_out))
-                        }
-                    } else {
-                        IconButton(onClick = viewModel::openSignIn) {
-                            Icon(Icons.Default.Login, contentDescription = context.getString(R.string.account_sign_in))
-                        }
+                    IconButton(onClick = onEditClick) {
+                        Icon(Icons.Default.Edit, contentDescription = stringResource(AccountR.string.account_edit))
                     }
-                }
+                },
             )
-        }
+        },
     ) { padding ->
-        Column(modifier = Modifier.padding(padding)) {
-            AccountHeader(profile = profile, onSignInClick = viewModel::openSignIn)
-            HorizontalDivider()
-
-            ListItem(
-                leadingContent = { Icon(Icons.Default.History, contentDescription = context.getString(R.string.account_history_title)) },
-                headlineContent = { Text(context.getString(R.string.account_history_title)) },
-                modifier = Modifier.clickable { navController.navigate(Routes.HISTORY) }
-            )
-            HorizontalDivider()
-
-            ListItem(
-                leadingContent = { Icon(Icons.Default.EditNote, contentDescription = context.getString(R.string.account_drafts_title)) },
-                headlineContent = { Text(context.getString(R.string.account_drafts_title)) },
-                modifier = Modifier.clickable { navController.navigate(Routes.DRAFTS) }
-            )
-            HorizontalDivider()
-
-            ListItem(
-                leadingContent = { Icon(Icons.Default.Checklist, contentDescription = context.getString(R.string.account_edits_title)) },
-                headlineContent = { Text(context.getString(R.string.account_edits_title)) },
-                modifier = Modifier.clickable { navController.navigate(Routes.USER_EDITS) }
-            )
-            HorizontalDivider()
-
-            if (profile.isAdmin) {
-                ListItem(
-                    leadingContent = {
-                        Icon(
-                            Icons.Default.AdminPanelSettings,
-                            contentDescription = context.getString(R.string.account_admin_edits_title),
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                    },
-                    headlineContent = {
-                        Text(context.getString(R.string.account_admin_edits_title), color = MaterialTheme.colorScheme.primary)
-                    },
-                    modifier = Modifier.clickable { navController.navigate(Routes.ADMIN_EDITS) }
-                )
-                HorizontalDivider()
+        Column(
+            modifier = Modifier
+                .padding(padding)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            if (authState is AuthState.Loading) {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            } else {
+                Spacer(Modifier.height(4.dp))
             }
 
-            if (profile.isLoggedIn) {
-                ListItem(
-                    leadingContent = {
-                        Icon(
-                            Icons.Default.DeleteForever,
-                            contentDescription = context.getString(R.string.account_delete),
-                            tint = MaterialTheme.colorScheme.error,
-                        )
-                    },
-                    headlineContent = {
-                        Text(context.getString(R.string.account_delete), color = MaterialTheme.colorScheme.error)
-                    },
-                    modifier = Modifier.clickable { showDeleteConfirm = true }
+            AccountHeader(profile = profile, onClick = ::openSheet)
+
+            Spacer(Modifier.height(24.dp))
+
+            AccountMenuItem(
+                icon = Icons.Default.History,
+                title = stringResource(R.string.account_history_title),
+                subtitle = stringResource(AccountR.string.account_history_subtitle),
+                onClick = { navController.navigate(Routes.HISTORY) },
+            )
+            AccountMenuItem(
+                icon = Icons.Default.EditNote,
+                title = stringResource(R.string.account_drafts_title),
+                subtitle = stringResource(AccountR.string.account_drafts_subtitle),
+                onClick = { navController.navigate(Routes.DRAFTS) },
+            )
+            AccountMenuItem(
+                icon = Icons.Default.Checklist,
+                title = stringResource(R.string.account_edits_title),
+                subtitle = stringResource(AccountR.string.account_edits_subtitle),
+                onClick = { navController.navigate(Routes.USER_EDITS) },
+            )
+            if (profile.isAdmin) {
+                AccountMenuItem(
+                    icon = Icons.Default.AdminPanelSettings,
+                    title = stringResource(R.string.account_admin_edits_title),
+                    subtitle = stringResource(AccountR.string.account_admin_edits_subtitle),
+                    tint = MaterialTheme.colorScheme.primary,
+                    onClick = { navController.navigate(Routes.ADMIN_EDITS) },
                 )
-                HorizontalDivider()
             }
         }
     }
 }
+
+// Icon + title + muted subtitle row, like the settings list in the reference
+@Composable
+private fun AccountMenuItem(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+    tint: Color = Color.Unspecified,
+) {
+    ListItem(
+        leadingContent = { Icon(icon, contentDescription = null, tint = tint.takeOrElse { MaterialTheme.colorScheme.onSurfaceVariant }) },
+        headlineContent = { Text(title, color = tint.takeOrElse { MaterialTheme.colorScheme.onSurface }) },
+        supportingContent = { Text(subtitle) },
+        modifier = Modifier.clickable(onClick = onClick),
+    )
+}
+
+@Composable
+private fun Color.takeOrElse(block: @Composable () -> Color): Color = if (this == Color.Unspecified) block() else this
