@@ -81,7 +81,9 @@ jobs:
           printf 'SENTRY_AUTH_TOKEN=%s\n' "$SENTRY_AUTH_TOKEN" >> local.properties
 
       - name: Build release APK and app bundle
-        run: ./gradlew --no-daemon :app:assemblePlayRelease :app:bundlePlayRelease
+        run: >-
+          ./gradlew --no-daemon :app:assemblePlayRelease :app:bundlePlayRelease
+          :app:assembleHuaweiRelease
 
       - name: Verify packages and signing certificates
         env:
@@ -102,6 +104,13 @@ jobs:
         with:
           name: songlib-play-aab
           path: out/SongLib_${{ needs.check-version.outputs.version_name }}.aab
+          if-no-files-found: error
+
+      - name: Upload Huawei APK release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: songlib-huawei-apk
+          path: app/build/outputs/apk/huawei/release/app-huawei-release.apk
           if-no-files-found: error
 
       - name: Remove signing and local build configuration
@@ -134,12 +143,44 @@ jobs:
           status: completed
           releaseName: SongLib ${{ needs.check-version.outputs.version_name }}
 
+  publish-huawei:
+    name: Publish to Huawei AppGallery
+    needs:
+      - check-version
+      - build-release
+    if: >
+      github.ref == 'refs/heads/stable' &&
+      needs.check-version.outputs.should_release == 'true'
+    runs-on: ubuntu-latest
+    env:
+      VERSION_NAME: ${{ needs.check-version.outputs.version_name }}
+      HUAWEI_API_DOMAIN: ${{ vars.HUAWEI_API_DOMAIN }}
+      HUAWEI_CHINESE_MAINLAND_FLAG: ${{ vars.HUAWEI_CHINESE_MAINLAND_FLAG }}
+      HUAWEI_APP_ID: ${{ secrets.HUAWEI_APP_ID }}
+      HUAWEI_CLIENT_ID: ${{ secrets.HUAWEI_CLIENT_ID }}
+      HUAWEI_CLIENT_SECRET: ${{ secrets.HUAWEI_CLIENT_SECRET }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download Huawei APK
+        uses: actions/download-artifact@v4
+        with:
+          name: songlib-huawei-apk
+          path: artifacts
+
+      - name: Submit Huawei release
+        run: >-
+          bash .github/scripts/publish_huawei.sh
+          artifacts/app-huawei-release.apk
+
   publish-github:
     name: Publish to GitHub Release
     needs:
       - check-version
       - build-release
       - publish-play
+      - publish-huawei
     if: >
       github.ref == 'refs/heads/stable' &&
       needs.check-version.outputs.should_release == 'true'

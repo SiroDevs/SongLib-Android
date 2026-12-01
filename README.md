@@ -298,6 +298,14 @@ The GitHub Actions release pipeline builds on pushes to `stable` when the app ve
 - `SONGLIB_API_KEY` — optional key retained for admin-only API operations
 - `PAYSTACK_SECRET_KEY` and `SENTRY_AUTH_TOKEN` — optional payment and Sentry configuration
 
+The release workflow also submits the Huawei APK to AppGallery Connect. Create an API client
+with permission to manage the SongLib app, then configure these GitHub values:
+
+- Secrets: `HUAWEI_APP_ID`, `HUAWEI_CLIENT_ID`, and `HUAWEI_CLIENT_SECRET`.
+- Variables: `HUAWEI_API_DOMAIN` (the AppGallery Connect API domain for your project data
+  location) and `HUAWEI_CHINESE_MAINLAND_FLAG` (`0` or `1`, matching the countries selected
+  for the Huawei release).
+
 Before publishing, increase both `versionName` and `versionCode` in `app/build.gradle.kts`.
 
 ---
