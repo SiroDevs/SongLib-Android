@@ -46,6 +46,7 @@ class MainActivity : ComponentActivity() {
                     themeRepo = themeRepo,
                     prefsRepo = prefsRepo,
                     mainViewModel = mainViewModel,
+                    onExit = { finishAndRemoveTask() },
                 )
             }
         }

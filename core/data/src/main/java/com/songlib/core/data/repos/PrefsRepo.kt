@@ -22,6 +22,13 @@ class PrefsRepo @Inject constructor(
         get() = prefs.getLong(PrefConstants.INSTALL_DATE, 0L)
         set(value) = prefs.edit { putLong(PrefConstants.INSTALL_DATE, value) }
 
+    var acceptedPrivacyPolicyVersion: String
+        get() = prefs.getString(PrefConstants.ACCEPTED_PRIVACY_POLICY_VERSION, "") ?: ""
+        set(value) = prefs.edit { putString(PrefConstants.ACCEPTED_PRIVACY_POLICY_VERSION, value) }
+
+    fun hasAcceptedPrivacyPolicy(version: String): Boolean =
+        acceptedPrivacyPolicyVersion == version
+
     var initialBooks: String
         get() = prefs.getString(PrefConstants.INITIAL_BOOKS, "") ?: ""
         set(value) = prefs.edit { putString(PrefConstants.INITIAL_BOOKS, value) }

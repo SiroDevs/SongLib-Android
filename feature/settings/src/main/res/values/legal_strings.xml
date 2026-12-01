@@ -1,0 +1,5 @@
+<resources>
+    <string name="privacy_section_title">Privacy</string>
+    <string name="privacy_policy_title">Privacy Policy</string>
+    <string name="privacy_policy_summary">Read how SongLib handles your information</string>
+</resources>
