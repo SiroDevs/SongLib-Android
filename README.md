@@ -291,7 +291,10 @@ Then build:
 
 Only the Huawei variant displays the first-launch privacy agreement and its Settings entry.
 
-The GitHub Actions release pipeline builds on pushes to `stable` when the app version advances, then publishes the AAB to Google Play and the APK to GitHub Releases. It also supports manual runs from the Actions tab. Configure these repository secrets:
+The GitHub Actions release pipeline builds the signed Play AAB and Huawei APK independently after
+a version check. The AAB is published to Google Play; the Huawei APK is submitted to AppGallery
+and published to GitHub Releases in parallel. It also supports manual runs from the Actions tab.
+Configure these repository secrets:
 
 - `ANDROID_KEYSTORE_BASE64` — the base64 encoded release keystore
 - `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD` — release signing credentials
