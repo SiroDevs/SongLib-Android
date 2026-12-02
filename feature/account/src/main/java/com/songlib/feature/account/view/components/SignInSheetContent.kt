@@ -30,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.songlib.core.common.utils.EmailValidator
 import com.songlib.core.ui.R
 import com.songlib.feature.account.viewmodel.SignInStep
 import com.songlib.feature.account.viewmodel.SignInUiState
@@ -68,7 +69,8 @@ private fun EmailStep(
 ) {
     var email by rememberSaveable { mutableStateOf(state.email) }
     val focusRequester = remember { FocusRequester() }
-    val canSubmit = !state.isBusy && email.isNotBlank()
+    val isEmailInvalid = email.isNotBlank() && !EmailValidator.isValid(email)
+    val canSubmit = !state.isBusy && email.isNotBlank() && !isEmailInvalid
 
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
 
@@ -85,9 +87,14 @@ private fun EmailStep(
         label = { Text(stringResource(R.string.account_email_label)) },
         singleLine = true,
         enabled = !state.isBusy,
-        isError = state.errorMessage != null,
+        isError = isEmailInvalid || state.errorMessage != null,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { if (canSubmit) onSubmitEmail(email) }),
+        supportingText = if (isEmailInvalid) {
+            { Text(stringResource(R.string.auth_error_invalid_email)) }
+        } else {
+            null
+        },
         modifier = Modifier
             .fillMaxWidth()
             .focusRequester(focusRequester),

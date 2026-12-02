@@ -3,12 +3,14 @@ package com.songlib.feature.account.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.songlib.core.common.entity.AuthState
+import com.songlib.core.common.utils.EmailValidator
 import com.songlib.core.data.repos.DraftRepo
 import com.songlib.core.data.repos.EditorRepo
 import com.songlib.core.data.repos.PrefsRepo
 import com.songlib.core.data.repos.UserRepo
 import com.songlib.core.network.auth.AuthFailure
 import com.songlib.core.network.auth.AuthFailureReason
+import com.songlib.core.ui.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -69,11 +71,17 @@ class AccountViewModel @Inject constructor(
     }
 
     fun submitEmail(email: String) {
+        val normalizedEmail = email.trim()
+        if (!EmailValidator.isValid(normalizedEmail)) {
+            _signIn.update { it.copy(isBusy = false, errorMessage = R.string.auth_error_invalid_email) }
+            return
+        }
+
         viewModelScope.launch {
             _signIn.update { it.copy(isBusy = true, errorMessage = null) }
             try {
-                userRepo.requestSignInCode(email)
-                _signIn.value = SignInUiState(step = SignInStep.Code, email = email.trim())
+                userRepo.requestSignInCode(normalizedEmail)
+                _signIn.value = SignInUiState(step = SignInStep.Code, email = normalizedEmail)
             } catch (error: Exception) {
                 _signIn.update { it.copy(isBusy = false, errorMessage = failureOf(error).toMessageRes()) }
             }
