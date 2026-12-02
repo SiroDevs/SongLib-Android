@@ -1,0 +1,35 @@
+AntiFeatures:
+  NonFreeAdd:
+    en-US: Links to companion apps on Google Play when they are not installed.
+  NonFreeNet:
+    en-US: Songbooks, account synchronization, and the optional donation flow use hosted services.
+  TetheredNet:
+    en-US: Songbooks and account features use the fixed SongLib service endpoint.
+Categories:
+  - Religion
+  - Reading
+License: MIT
+AuthorName: Siro Devs
+AuthorEmail: sirodevske@gmail.com
+SourceCode: https://github.com/SiroDevs/SongLib-Android
+IssueTracker: https://github.com/SiroDevs/SongLib-Android/issues
+
+AutoName: SongLib
+
+RepoType: git
+Repo: https://github.com/SiroDevs/SongLib-Android.git
+
+Builds:
+  - versionName: 1.0.881
+    versionCode: 881
+    commit: v1.0.881
+    gradle:
+      - fdroid
+    gradleprops:
+      - fdroidBuild=true
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+$
+UpdateCheckData: app/build.gradle.kts|versionCode = ([0-9]+)|.|versionName = "([0-9.]+)"
+CurrentVersion: 1.0.881
+CurrentVersionCode: 881

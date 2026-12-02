@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+        <meta-data
+            android:name="io.sentry.dsn"
+            tools:node="remove" />
+        <meta-data
+            android:name="io.sentry.send-default-pii"
+            tools:node="remove" />
+        <meta-data
+            android:name="io.sentry.traces.user-interaction.enable"
+            tools:node="remove" />
+        <meta-data
+            android:name="io.sentry.attach-screenshot"
+            tools:node="remove" />
+        <meta-data
+            android:name="io.sentry.attach-view-hierarchy"
+            tools:node="remove" />
+        <meta-data
+            android:name="io.sentry.traces.sample-rate"
+            tools:node="remove" />
+        <meta-data
+            android:name="io.sentry.logs.enabled"
+            tools:node="remove" />
+    </application>
+</manifest>

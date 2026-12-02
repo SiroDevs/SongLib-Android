@@ -1,0 +1,12 @@
+SongLib is an open-source church songbook for Android. Choose songbooks, find songs by number, title, alias, or lyrics, and keep them available after the first sync.
+
+Features:
+
+* Browse and search multiple songbooks.
+* Present verses full-screen with adjustable text size.
+* Keep song history, favourites, and service listings on device.
+* Create and present personal song drafts.
+* Submit song corrections for review.
+* Share songs or individual verses.
+
+Songbooks are downloaded from the SongLib service during setup and can be refreshed later. The app remains usable offline with the songbooks already stored on the device.

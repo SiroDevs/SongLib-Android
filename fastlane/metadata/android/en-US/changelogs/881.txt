@@ -1,0 +1,1 @@
+Initial F-Droid release. This build excludes Sentry diagnostics and is built without proprietary SDKs.

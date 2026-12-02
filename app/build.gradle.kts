@@ -42,7 +42,10 @@ if (localPropertiesFile.exists()) {
     localProperties.load(localPropertiesFile.inputStream())
 }
 
-val fdroidBuild = providers.gradleProperty("fdroidBuild").isPresent
+val fdroidBuild = providers.gradleProperty("fdroidBuild").isPresent ||
+    gradle.startParameter.taskNames.any { taskName ->
+        taskName.contains("fdroid", ignoreCase = true)
+    }
 
 if (!fdroidBuild) {
     pluginManager.apply("io.sentry.android.gradle")
@@ -71,6 +74,10 @@ android {
         create("huawei") {
             dimension = "distribution"
             buildConfigField("boolean", "REQUIRE_PRIVACY_AGREEMENT", "true")
+        }
+        create("fdroid") {
+            dimension = "distribution"
+            buildConfigField("boolean", "REQUIRE_PRIVACY_AGREEMENT", "false")
         }
     }
 

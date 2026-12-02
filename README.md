@@ -57,6 +57,7 @@ This guide covers everything you need to get the Android app built and running.
   - [3. Configure API sign-in](#3-configure-api-sign-in)
   - [4. Run the app](#4-run-the-app)
   - [5. Release builds (optional)](#5-release-builds-optional)
+  - [6. F-Droid releases](#6-f-droid-releases)
 - [Contributing](#contributing)
 
 ---
@@ -285,6 +286,7 @@ Then build:
 ./gradlew :app:bundlePlayRelease     # AAB for Play Store
 ./gradlew :app:assemblePlayRelease   # APK for direct install
 ./gradlew :app:assembleHuaweiRelease # APK for Huawei AppGallery
+./gradlew :app:assembleFdroidRelease # unsigned APK for F-Droid
 ```
 
 Only the Huawei variant displays the first-launch privacy agreement and its Settings entry.
@@ -307,6 +309,18 @@ with permission to manage the SongLib app, then configure these GitHub values:
   for the Huawei release).
 
 Before publishing, increase both `versionName` and `versionCode` in `app/build.gradle.kts`.
+
+### 6. F-Droid releases
+
+F-Droid builds and signs its own APK from a public, tagged source release; it is
+not another deployment target for the GitHub Actions release workflow. SongLib's
+`fdroid` flavor disables Sentry and removes its telemetry configuration from the
+APK. The repository also includes listing metadata under
+`fastlane/metadata/android/en-US` and an F-Droid recipe at
+`fdroid/metadata/com.songlib.yml`.
+
+See [the F-Droid submission guide](docs/f-droid-submission.md) for the exact
+tagging, local verification, and `fdroiddata` pull-request steps.
 
 ---
 
