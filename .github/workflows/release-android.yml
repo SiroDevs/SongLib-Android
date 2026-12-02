@@ -114,6 +114,7 @@ jobs:
     needs:
       - check-version
       - build-release
+      - publish-huawei
     if: >
       github.ref == 'refs/heads/stable' &&
       needs.check-version.outputs.should_release == 'true'
@@ -146,7 +147,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       VERSION_NAME: ${{ needs.check-version.outputs.version_name }}
-      HUAWEI_API_DOMAIN: ${{ vars.HUAWEI_API_DOMAIN }}
+      HUAWEI_API_DOMAIN: ${{ vars.HUAWEI_API_DOMAIN || secrets.HUAWEI_API_DOMAIN || 'connect-api.cloud.huawei.com' }}
       HUAWEI_CHINESE_MAINLAND_FLAG: ${{ vars.HUAWEI_CHINESE_MAINLAND_FLAG }}
       HUAWEI_APP_ID: ${{ secrets.HUAWEI_APP_ID }}
       HUAWEI_SERVICE_ACCOUNT_JSON: ${{ secrets.HUAWEI_SERVICE_ACCOUNT_JSON }}
@@ -170,8 +171,6 @@ jobs:
     needs:
       - check-version
       - build-release
-      - publish-play
-      - publish-huawei
     if: >
       github.ref == 'refs/heads/stable' &&
       needs.check-version.outputs.should_release == 'true'
