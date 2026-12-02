@@ -114,6 +114,7 @@ jobs:
     needs:
       - check-version
       - build-release
+      - publish-huawei
     if: >
       github.ref == 'refs/heads/stable' &&
       needs.check-version.outputs.should_release == 'true'
@@ -170,8 +171,6 @@ jobs:
     needs:
       - check-version
       - build-release
-      - publish-play
-      - publish-huawei
     if: >
       github.ref == 'refs/heads/stable' &&
       needs.check-version.outputs.should_release == 'true'
