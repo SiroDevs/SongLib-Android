@@ -300,13 +300,16 @@ The GitHub Actions release pipeline builds on pushes to `stable` when the app ve
 - `SONGLIB_API_KEY` — optional key retained for admin-only API operations
 - `PAYSTACK_SECRET_KEY` and `SENTRY_AUTH_TOKEN` — optional payment and Sentry configuration
 
-The release workflow also submits the Huawei APK to AppGallery Connect. Create an API client
-with permission to manage the SongLib app, then configure these GitHub values:
+The release workflow also submits the Huawei APK to AppGallery Connect. Create a developer-level
+Service Account with permission to manage the SongLib app, then configure these GitHub values:
 
-- Secrets: `HUAWEI_APP_ID`, `HUAWEI_CLIENT_ID`, and `HUAWEI_CLIENT_SECRET`.
-- Variables: `HUAWEI_API_DOMAIN` (the AppGallery Connect API domain for your project data
-  location) and `HUAWEI_CHINESE_MAINLAND_FLAG` (`0` or `1`, matching the countries selected
-  for the Huawei release).
+- Secrets: `HUAWEI_APP_ID` and `HUAWEI_SERVICE_ACCOUNT_JSON` (the complete downloaded
+  Service Account credential file).
+- Variables: `HUAWEI_API_DOMAIN` and `HUAWEI_CHINESE_MAINLAND_FLAG` (`0` or `1`, matching
+  the countries selected for the Huawei release). The service-account file does not contain the
+  API domain. Select it from the project's default data processing location: China uses
+  `connect-api.cloud.huawei.com`, Germany uses `connect-api-dre.cloud.huawei.com`, Singapore
+  uses `connect-api-dra.cloud.huawei.com`, and Russia uses `connect-api-drru.cloud.huawei.com`.
 
 Before publishing, increase both `versionName` and `versionCode` in `app/build.gradle.kts`.
 

@@ -6,8 +6,7 @@ required_variables=(
   HUAWEI_API_DOMAIN
   HUAWEI_CHINESE_MAINLAND_FLAG
   HUAWEI_APP_ID
-  HUAWEI_CLIENT_ID
-  HUAWEI_CLIENT_SECRET
+  HUAWEI_SERVICE_ACCOUNT_JSON
 )
 
 for variable_name in "${required_variables[@]}"; do
@@ -31,6 +30,43 @@ api_base="https://${HUAWEI_API_DOMAIN}"
 apk_name=$(basename "$apk_path")
 apk_size=$(stat --format=%s "$apk_path")
 apk_sha256=$(sha256sum "$apk_path" | awk '{print $1}')
+service_account_key_path=$(mktemp)
+trap 'rm -f "$service_account_key_path"' EXIT
+
+key_id=$(jq -r '.key_id // empty' <<< "$HUAWEI_SERVICE_ACCOUNT_JSON")
+private_key=$(jq -r '.private_key // empty' <<< "$HUAWEI_SERVICE_ACCOUNT_JSON")
+sub_account=$(jq -r '.sub_account // empty' <<< "$HUAWEI_SERVICE_ACCOUNT_JSON")
+if [ -z "$key_id" ] || [ -z "$private_key" ] || [ -z "$sub_account" ]; then
+  echo '::error::HUAWEI_SERVICE_ACCOUNT_JSON must contain key_id, private_key, and sub_account.'
+  exit 1
+fi
+
+umask 077
+printf '%s\n' "$private_key" > "$service_account_key_path"
+if ! openssl pkey -in "$service_account_key_path" -noout; then
+  echo '::error::HUAWEI_SERVICE_ACCOUNT_JSON contains an invalid private_key.'
+  exit 1
+fi
+
+base64url() {
+  openssl base64 -A | tr '+/' '-_' | tr -d '='
+}
+
+issued_at=$(date +%s)
+jwt_header=$(jq -nc --arg key_id "$key_id" '{kid: $key_id, typ: "JWT", alg: "PS256"}' | base64url)
+jwt_payload=$(jq -nc \
+  --arg sub_account "$sub_account" \
+  --argjson issued_at "$issued_at" \
+  --argjson expires_at "$((issued_at + 3600))" \
+  '{aud: "https://oauth-login.cloud.huawei.com/oauth2/v3/token", iss: $sub_account, iat: $issued_at, exp: $expires_at}' \
+  | base64url)
+jwt_signing_input="${jwt_header}.${jwt_payload}"
+jwt_signature=$(printf '%s' "$jwt_signing_input" | openssl dgst -binary -sha256 \
+  -sign "$service_account_key_path" \
+  -sigopt rsa_padding_mode:pss \
+  -sigopt rsa_pss_saltlen:32 \
+  | base64url)
+access_token="${jwt_signing_input}.${jwt_signature}"
 
 check_huawei_response() {
   local response=$1
@@ -44,24 +80,9 @@ check_huawei_response() {
   fi
 }
 
-token_payload=$(jq -nc \
-  --arg client_id "$HUAWEI_CLIENT_ID" \
-  --arg client_secret "$HUAWEI_CLIENT_SECRET" \
-  '{grant_type: "client_credentials", client_id: $client_id, client_secret: $client_secret}')
-token_response=$(curl --fail-with-body --silent --show-error --retry 3 \
-  --request POST "$api_base/api/oauth2/v1/token" \
-  --header 'Content-Type: application/json' \
-  --data "$token_payload")
-access_token=$(jq -r '.access_token // empty' <<< "$token_response")
-if [ -z "$access_token" ]; then
-  echo "::error::AppGallery Connect did not return an access token."
-  exit 1
-fi
-
 upload_response=$(curl --fail-with-body --silent --show-error --retry 3 --get \
   "$api_base/api/publish/v2/upload-url/for-obs" \
   --header "Authorization: Bearer $access_token" \
-  --header "client_id: $HUAWEI_CLIENT_ID" \
   --data-urlencode "appId=$HUAWEI_APP_ID" \
   --data-urlencode "fileName=$apk_name" \
   --data-urlencode "sha256=$apk_sha256" \
@@ -97,7 +118,6 @@ file_info_payload=$(jq -nc \
 file_info_response=$(curl --fail-with-body --silent --show-error --retry 3 \
   --request PUT "$api_base/api/publish/v2/app-file-info?appId=$HUAWEI_APP_ID&releaseType=1" \
   --header "Authorization: Bearer $access_token" \
-  --header "client_id: $HUAWEI_CLIENT_ID" \
   --header 'Content-Type: application/json' \
   --data "$file_info_payload")
 check_huawei_response "$file_info_response" 'Registering the Huawei APK'
@@ -108,7 +128,6 @@ sleep 120
 submit_response=$(curl --fail-with-body --silent --show-error --retry 3 \
   --request POST "$api_base/api/publish/v2/app-submit?appId=$HUAWEI_APP_ID" \
   --header "Authorization: Bearer $access_token" \
-  --header "client_id: $HUAWEI_CLIENT_ID" \
   --header 'Content-Type: application/json' \
   --data '{"releaseType": 1}')
 check_huawei_response "$submit_response" 'Submitting the Huawei release'
