@@ -44,8 +44,6 @@ jobs:
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
       SONGLIB_API_KEY: ${{ secrets.SONGLIB_API_KEY }}
-      KEYCLOAK_ISSUER_URL: ${{ vars.KEYCLOAK_ISSUER_URL }}
-      KEYCLOAK_ANDROID_CLIENT_ID: ${{ vars.KEYCLOAK_ANDROID_CLIENT_ID }}
       PAYSTACK_SECRET_KEY: ${{ secrets.PAYSTACK_SECRET_KEY }}
       SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
     steps:
@@ -66,17 +64,11 @@ jobs:
         id: signing
         run: bash .github/scripts/configure_release_signing.sh
 
-      - name: Configure Keycloak and local Gradle properties
+      - name: Configure local Gradle properties
         run: |
           set -euo pipefail
-          if [ -z "$KEYCLOAK_ISSUER_URL" ] || [ -z "$KEYCLOAK_ANDROID_CLIENT_ID" ]; then
-            echo "::error::Set KEYCLOAK_ISSUER_URL and KEYCLOAK_ANDROID_CLIENT_ID repository variables before releasing."
-            exit 1
-          fi
           printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
           printf 'SONGLIB_API_KEY=%s\n' "$SONGLIB_API_KEY" >> local.properties
-          printf 'KEYCLOAK_ISSUER_URL=%s\n' "$KEYCLOAK_ISSUER_URL" >> local.properties
-          printf 'KEYCLOAK_ANDROID_CLIENT_ID=%s\n' "$KEYCLOAK_ANDROID_CLIENT_ID" >> local.properties
           printf 'PAYSTACK_SECRET_KEY=%s\n' "$PAYSTACK_SECRET_KEY" >> local.properties
           printf 'SENTRY_AUTH_TOKEN=%s\n' "$SENTRY_AUTH_TOKEN" >> local.properties
 
