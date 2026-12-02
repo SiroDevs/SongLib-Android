@@ -1,4 +1,5 @@
 import java.util.Properties
+import io.sentry.android.gradle.extensions.SentryPluginExtension
 
 plugins {
     alias(libs.plugins.android.application)
@@ -7,8 +8,7 @@ plugins {
     alias(libs.plugins.devtools.ksp)
     alias(libs.plugins.kotlin.serialization)
     id("kotlin-parcelize")
-    alias(libs.plugins.io.sentry)
-    alias(libs.plugins.google.services)
+    alias(libs.plugins.io.sentry) apply false
 }
 
 val keystoreProperties = Properties()
@@ -42,18 +42,43 @@ if (localPropertiesFile.exists()) {
     localProperties.load(localPropertiesFile.inputStream())
 }
 
+val fdroidBuild = providers.gradleProperty("fdroidBuild").isPresent ||
+    gradle.startParameter.taskNames.any { taskName ->
+        taskName.contains("fdroid", ignoreCase = true)
+    }
+
+if (!fdroidBuild) {
+    pluginManager.apply("io.sentry.android.gradle")
+}
+
 android {
     compileSdk = 37
 
     defaultConfig {
         applicationId = "com.songlib"
-        versionCode = 880
-        versionName = "1.0.880"
+        versionCode = 881
+        versionName = "1.0.881"
         minSdk = 26
         targetSdk = 37
 
         multiDexEnabled = true
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("play") {
+            dimension = "distribution"
+            buildConfigField("boolean", "REQUIRE_PRIVACY_AGREEMENT", "false")
+        }
+        create("huawei") {
+            dimension = "distribution"
+            buildConfigField("boolean", "REQUIRE_PRIVACY_AGREEMENT", "true")
+        }
+        create("fdroid") {
+            dimension = "distribution"
+            buildConfigField("boolean", "REQUIRE_PRIVACY_AGREEMENT", "false")
+        }
     }
 
     signingConfigs {
@@ -148,15 +173,6 @@ dependencies {
     implementation(libs.androidx.hilt.work)
     ksp(libs.androidx.hilt.compiler)
 
-    // Google Sign-In (Credential Manager)
-    implementation(libs.androidx.credentials)
-    implementation(libs.androidx.credentials.play.services.auth)
-    implementation(libs.google.identity.googleid)
-
-    // Firebase Auth
-    implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.auth)
-
     // Testing
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
@@ -166,10 +182,12 @@ dependencies {
     debugImplementation(libs.androidx.ui.test.manifest)
 }
 
-sentry {
-    debug.set(true)
-    org.set("futuristicken")
-    projectName.set("songlib-android")
-    includeSourceContext.set(true)
-    authToken.set(localProperties.getProperty("SENTRY_AUTH_TOKEN"))
+if (!fdroidBuild) {
+    extensions.configure<SentryPluginExtension> {
+        debug.set(true)
+        org.set("futuristicken")
+        projectName.set("songlib-android")
+        includeSourceContext.set(true)
+        authToken.set(localProperties.getProperty("SENTRY_AUTH_TOKEN"))
+    }
 }

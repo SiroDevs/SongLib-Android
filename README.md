@@ -21,7 +21,7 @@ This guide covers everything you need to get the Android app built and running.
 - **Song listings** — create custom playlists / sets for a service
 - **Search and view history** — jump back to recently viewed songs and past searches
 - **Song editing** — logged-in users can submit corrections; admins review and approve them
-- **Google Sign-In** — optional account for syncing drafts and edits across devices
+- **Passwordless email sign-in** — use a one-time email code to sync drafts and edits across devices
 - **Donation support** — PesaPal payment flow for supporting the project
 - **Cloud-backed** — MongoDB database with a Node.js/TypeScript API on Vercel
 
@@ -54,9 +54,10 @@ This guide covers everything you need to get the Android app built and running.
 - [Getting started](#getting-started)
   - [1. Clone the repository](#1-clone-the-repository)
   - [2. Create local.properties](#2-create-localproperties)
-  - [3. Add google-services.json](#3-add-google-servicesjson)
+  - [3. Configure API sign-in](#3-configure-api-sign-in)
   - [4. Run the app](#4-run-the-app)
   - [5. Release builds (optional)](#5-release-builds-optional)
+  - [6. F-Droid releases](#6-f-droid-releases)
 - [Contributing](#contributing)
 
 ---
@@ -71,7 +72,7 @@ This guide covers everything you need to get the Android app built and running.
 | Local database | Room (schema version 4) |
 | Networking | Retrofit 2 + OkHttp |
 | Background sync | WorkManager |
-| Authentication | Google Sign-In via Credential Manager API |
+| Authentication | Passwordless email codes via the SongLib API |
 | Error monitoring | Sentry |
 | Min SDK | 26 (Android 8.0) |
 | Target / Compile SDK | 37 |
@@ -85,8 +86,7 @@ Before you start, make sure you have the following:
 - **Android Studio** Hedgehog (2023.1.1) or newer
 - **JDK 17** — required by the `build-logic` convention plugins
 - **Android SDK** with API 26–37 installed (the SDK Manager inside Android Studio handles this)
-- **A SongLib API key** — contact the maintainer to get one. The key authenticates write operations against the live API.
-- **A Google Cloud project** with an OAuth 2.0 web client ID configured for Google Sign-In, and the corresponding Firebase project with `google-services.json` downloaded
+- **A SongLib API deployment** configured to send sign-in emails. No identity provider or Android client secret is needed.
 
 ---
 
@@ -233,49 +233,26 @@ cd SongLib
 
 ### 2. Create `local.properties`
 
-This file is gitignored. Create it at the project root (alongside `build-logic/`, `app/`, `core/`, `feature/`).
+This file is gitignored. Create it at the project root and set the Android SDK path and app build settings:
 
 ```properties
-# Path to your Android SDK — Android Studio usually writes this automatically.
-# If you open the project in Android Studio first, this line will already be here.
 sdk.dir=/Users/yourname/Library/Android/sdk
-
-# Required — API key for the SongLib backend (contact the maintainer)
-SONGLIB_API_KEY=your_api_key_here
-
-# Required — Google OAuth 2.0 web client ID for Sign-In
-# Get this from console.cloud.google.com → APIs & Services → Credentials
-GOOGLE_WEB_CLIENT_ID=your_google_web_client_id_here
-
-# Optional — only needed if working on the donation feature
-PESAPAL_CONSUMER_KEY=
-PESAPAL_CONSUMER_SECRET=
-PESAPAL_IPN_ID=
-
-# Optional — only needed if working on Sentry error reporting
+SONGLIB_API_KEY=api_key_matching_the_server_API_KEY
+PAYSTACK_SECRET_KEY=
 SENTRY_AUTH_TOKEN=
 ```
 
-All five `buildConfigField` entries in `app/build.gradle.kts` read from these keys. If a key is missing the build will still succeed but the corresponding feature (sign-in, donations, error reporting) will not work at runtime.
+`SONGLIB_API_KEY` is needed for API write operations such as syncing drafts and edits. It must match the API server's `API_KEY`. Sign-in itself uses public auth endpoints and does not send this key.
 
-### 3. Add `google-services.json`
+### 3. Configure API sign-in
 
-Place your Firebase project's `google-services.json` inside the `app/` directory:
+The API must have `AUTH_JWT_SECRET` set to a value of at least 32 characters, plus `GMAIL_USER` and `GMAIL_APP_PASSWORD` for sending one-time sign-in codes. The server also needs its MongoDB connection and `API_KEY` configured. The app calls `/api/v2/auth/request-code`, then `/api/v2/auth/verify-code`; codes expire after 10 minutes and can only be used once.
 
+F-Droid builds use the same email sign-in and skip the Sentry Gradle plugin:
+
+```bash
+./gradlew -PfdroidBuild=true :app:assemblePlayRelease
 ```
-app/
-├── google-services.json    ← here
-├── build.gradle.kts
-└── src/
-```
-
-This file is required for Google Sign-In via the Credential Manager API. To get it:
-
-1. Go to [console.firebase.google.com](https://console.firebase.google.com) and open (or create) the Firebase project linked to your Google Cloud OAuth client.
-2. Add an Android app with package name `com.songlib` (debug builds use `com.songlib.dev`).
-3. Download `google-services.json` and place it in `app/`.
-
-If you are only working on features unrelated to sign-in and want to skip Firebase entirely, add a placeholder `google-services.json` — the build requires the file to exist even if sign-in is not exercised.
 
 ### 4. Run the app
 
@@ -283,10 +260,10 @@ Open the project in Android Studio. Gradle sync will run automatically. Once it 
 
 ```bash
 # Or from the command line:
-./gradlew :app:installDebug
+./gradlew :app:installPlayDebug
 ```
 
-The `debug` build variant uses the application ID `com.songlib.dev`, so it installs alongside the production Play Store build without conflict.
+The `playDebug` build variant uses the application ID `com.songlib.dev`, so it installs alongside the production Play Store build without conflict.
 
 On first launch the app will go through the songbook selection flow, then trigger a background sync via WorkManager to fetch books and songs from the live API. You need a network connection for this initial sync — after that the app works fully offline.
 
@@ -306,20 +283,47 @@ KEY_PASSWORD=your_key_password
 Then build:
 
 ```bash
-./gradlew :app:bundleRelease    # AAB for Play Store
-./gradlew :app:assembleRelease  # APK for direct install
+./gradlew :app:bundlePlayRelease     # AAB for Play Store
+./gradlew :app:assemblePlayRelease   # APK for direct install
+./gradlew :app:assembleHuaweiRelease # APK for Huawei AppGallery
+./gradlew :app:assembleFdroidRelease # unsigned APK for F-Droid
 ```
+
+Only the Huawei variant displays the first-launch privacy agreement and its Settings entry.
 
 The GitHub Actions release pipeline builds on pushes to `stable` when the app version advances, then publishes the AAB to Google Play and the APK to GitHub Releases. It also supports manual runs from the Actions tab. Configure these repository secrets:
 
-- `GOOGLE_SERVICES_JSON` — the contents of the production `google-services.json`
+- `KEYCLOAK_ISSUER_URL` and `KEYCLOAK_ANDROID_CLIENT_ID` — repository variables used by the Android release build
 - `ANDROID_KEYSTORE_BASE64` — the base64 encoded release keystore
 - `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD` — release signing credentials
 - `PLAY_STORE_SERVICE_ACCOUNT_JSON` — Google Play publishing credentials
-- `SONGLIB_API_KEY` — API key used by production builds
+- `SONGLIB_API_KEY` — optional key retained for admin-only API operations
 - `PAYSTACK_SECRET_KEY` and `SENTRY_AUTH_TOKEN` — optional payment and Sentry configuration
 
+The release workflow also submits the Huawei APK to AppGallery Connect. Create a developer-level
+Service Account with permission to manage the SongLib app, then configure these GitHub values:
+
+- Secrets: `HUAWEI_APP_ID` and `HUAWEI_SERVICE_ACCOUNT_JSON` (the complete downloaded
+  Service Account credential file).
+- Variables: `HUAWEI_API_DOMAIN` and `HUAWEI_CHINESE_MAINLAND_FLAG` (`0` or `1`, matching
+  the countries selected for the Huawei release). The service-account file does not contain the
+  API domain. Select it from the project's default data processing location: China uses
+  `connect-api.cloud.huawei.com`, Germany uses `connect-api-dre.cloud.huawei.com`, Singapore
+  uses `connect-api-dra.cloud.huawei.com`, and Russia uses `connect-api-drru.cloud.huawei.com`.
+
 Before publishing, increase both `versionName` and `versionCode` in `app/build.gradle.kts`.
+
+### 6. F-Droid releases
+
+F-Droid builds and signs its own APK from a public, tagged source release; it is
+not another deployment target for the GitHub Actions release workflow. SongLib's
+`fdroid` flavor disables Sentry and removes its telemetry configuration from the
+APK. The repository also includes listing metadata under
+`fastlane/metadata/android/en-US` and an F-Droid recipe at
+`fdroid/metadata/com.songlib.yml`.
+
+See [the F-Droid submission guide](docs/f-droid-submission.md) for the exact
+tagging, local verification, and `fdroiddata` pull-request steps.
 
 ---
 

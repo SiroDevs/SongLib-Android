@@ -40,6 +40,7 @@ import com.songlib.core.ui.components.action.AppTopBar
 import com.songlib.feature.settings.viewmodel.SettingsViewModel
 import com.songlib.feature.settings.view.components.AlsoBySiroDevs
 import com.songlib.feature.settings.view.components.ConfirmResetDialog
+import com.songlib.feature.settings.view.components.LegalPolicySection
 import com.songlib.feature.settings.view.components.SettingsSectionTitle
 
 @Composable
@@ -47,6 +48,7 @@ fun SettingsScreen(
     navController: NavHostController,
     settViewModel: SettingsViewModel,
     themeRepo: ThemeRepo,
+    showPrivacyPolicy: Boolean,
     onReset: () -> Unit,
 ) {
     val theme = themeRepo.selectedTheme
@@ -196,6 +198,7 @@ fun SettingsScreen(
             )
             HorizontalDivider()
 
+            if (showPrivacyPolicy) LegalPolicySection()
             AlsoBySiroDevs()
         }
     }

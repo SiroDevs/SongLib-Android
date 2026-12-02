@@ -1,0 +1,20 @@
+<resources>
+    <string name="account_profile_photo">Profile photo</string>
+    <string name="account_sign_in_prompt">Sign in to sync your drafts and submit song edits.</string>
+
+    <!-- Header -->
+    <string name="account_my_account">My Account</string>
+    <string name="account_options">Account options</string>
+    <string name="account_edit">Edit</string>
+
+    <!-- Menu subtitles -->
+    <string name="account_history_subtitle">Songs you have opened recently</string>
+    <string name="account_drafts_subtitle">Pick up where you left off</string>
+    <string name="account_edits_subtitle">Track the song edits you submitted</string>
+    <string name="account_admin_edits_subtitle">Review edits submitted by others</string>
+
+    <!-- Signed-in bottom sheet -->
+    <string name="account_sign_out_disclaimer">Your data won\'t be synced</string>
+    <string name="account_delete_action">Delete the Account</string>
+    <string name="account_delete_disclaimer">All your data will be lost</string>
+</resources>

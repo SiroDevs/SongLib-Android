@@ -43,10 +43,7 @@ internal fun NavGraphBuilder.secondaryNavigationGraph(
     themeRepo: ThemeRepo,
     prefsRepo: PrefsRepo,
     mainViewModel: MainViewModel,
-    onSignInRequest: (
-        callback: (googleId: String, email: String, name: String, photo: String) -> Unit,
-        onError: (message: String) -> Unit,
-    ) -> Unit,
+    showPrivacyPolicy: Boolean,
 ) {
     composable(
         route = Routes.SELECTION_ROUTE_PATTERN,
@@ -81,7 +78,13 @@ internal fun NavGraphBuilder.secondaryNavigationGraph(
     }
     composable(Routes.SETTINGS) {
         val viewModel: SettingsViewModel = hiltViewModel()
-        SettingsScreen(navController, viewModel, themeRepo) { mainViewModel.reset() }
+        SettingsScreen(
+            navController = navController,
+            settViewModel = viewModel,
+            themeRepo = themeRepo,
+            showPrivacyPolicy = showPrivacyPolicy,
+            onReset = mainViewModel::reset,
+        )
     }
     composable(Routes.HOW_IT_WORKS) { HowItWorksScreen(navController) }
     composable(Routes.HELP) { HelpScreen(navController) }
@@ -122,7 +125,7 @@ internal fun NavGraphBuilder.secondaryNavigationGraph(
     }
     composable(Routes.ACCOUNT) {
         val viewModel: AccountViewModel = hiltViewModel()
-        AccountScreen(navController, viewModel, onSignInRequested = onSignInRequest)
+        AccountScreen(navController, viewModel)
     }
     composable(Routes.USER_EDITS) {
         val viewModel: EditsViewModel = hiltViewModel()

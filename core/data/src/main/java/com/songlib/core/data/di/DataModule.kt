@@ -19,7 +19,9 @@ import com.songlib.core.database.daos.HistoryDao
 import com.songlib.core.database.daos.ListingDao
 import com.songlib.core.database.daos.SearchDao
 import com.songlib.core.database.daos.SongDao
+import com.songlib.core.network.auth.AuthTokenStore
 import com.songlib.core.network.di.NetworkModule
+import com.songlib.core.network.services.AuthService
 import com.songlib.core.network.services.SongLibService
 import dagger.Module
 import dagger.Provides
@@ -69,8 +71,12 @@ object DataModule {
         EditorRepo(editDao, service)
 
     @Provides @Singleton
-    fun provideUserRepo(service: SongLibService, prefsRepo: PrefsRepo): UserRepo =
-        UserRepo(service, prefsRepo)
+    fun provideUserRepo(
+        service: SongLibService,
+        authService: AuthService,
+        prefsRepo: PrefsRepo,
+        tokenStore: AuthTokenStore,
+    ): UserRepo = UserRepo(service, authService, prefsRepo, tokenStore)
 
     @Provides @Singleton
     fun provideAutoPlayRepo(autoPlayDao: AutoPlayDao): AutoPlayRepo =

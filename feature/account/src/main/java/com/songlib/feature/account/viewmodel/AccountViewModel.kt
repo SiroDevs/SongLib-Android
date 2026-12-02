@@ -7,10 +7,13 @@ import com.songlib.core.data.repos.DraftRepo
 import com.songlib.core.data.repos.EditorRepo
 import com.songlib.core.data.repos.PrefsRepo
 import com.songlib.core.data.repos.UserRepo
+import com.songlib.core.network.auth.AuthFailure
+import com.songlib.core.network.auth.AuthFailureReason
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -32,6 +35,9 @@ class AccountViewModel @Inject constructor(
     private val _authState = MutableStateFlow<AuthState>(AuthState.Idle)
     val authState: StateFlow<AuthState> = _authState.asStateFlow()
 
+    private val _signIn = MutableStateFlow(SignInUiState())
+    val signIn: StateFlow<SignInUiState> = _signIn.asStateFlow()
+
     private val _profile = MutableStateFlow(readProfileFromPrefs())
     val profile: StateFlow<UserProfileState> = _profile.asStateFlow()
 
@@ -47,30 +53,77 @@ class AccountViewModel @Inject constructor(
         _profile.value = readProfileFromPrefs()
     }
 
-    fun loginOrRegister(googleId: String, email: String, name: String, photoUrl: String) {
+    private fun failureOf(error: Throwable) =
+        (error as? AuthFailure)?.reason ?: AuthFailureReason.UNKNOWN
+
+    fun openSignIn() {
+        _signIn.value = SignInUiState(step = SignInStep.Email)
+    }
+
+    fun dismissSignIn() {
+        _signIn.value = SignInUiState()
+    }
+
+    fun changeEmail() {
+        _signIn.update { it.copy(step = SignInStep.Email, isBusy = false, errorMessage = null) }
+    }
+
+    fun submitEmail(email: String) {
         viewModelScope.launch {
-            _authState.value = AuthState.Loading
+            _signIn.update { it.copy(isBusy = true, errorMessage = null) }
             try {
-                val userId = userRepo.loginOrRegister(googleId, email, name, photoUrl)
-                draftRepo.syncDraftsToRemote(userId)
-                editorRepo.syncEditsToRemote(userId)
-                editorRepo.syncEditStatuses(userId)
-                userRepo.syncBookSelection(userId)
-                refreshProfile()
-                _authState.value = AuthState.Success(userId)
-            } catch (e: Exception) {
-                _authState.value = AuthState.Error(e.message ?: "Login failed")
+                userRepo.requestSignInCode(email)
+                _signIn.value = SignInUiState(step = SignInStep.Code, email = email.trim())
+            } catch (error: Exception) {
+                _signIn.update { it.copy(isBusy = false, errorMessage = failureOf(error).toMessageRes()) }
             }
         }
     }
 
-    fun signInFailed(message: String) {
-        _authState.value = AuthState.Error(message)
+    fun resendCode() {
+        submitEmail(_signIn.value.email)
+    }
+
+    fun submitCode(code: String) {
+        viewModelScope.launch {
+            _signIn.update { it.copy(isBusy = true, errorMessage = null) }
+            try {
+                val userId = userRepo.verifySignInCode(_signIn.value.email, code)
+                _signIn.value = SignInUiState()
+                finishSignIn(userId)
+            } catch (error: Exception) {
+                _signIn.update { it.copy(isBusy = false, errorMessage = failureOf(error).toMessageRes()) }
+            }
+        }
+    }
+
+    private suspend fun finishSignIn(userId: Int) {
+        _authState.value = AuthState.Loading
+        runCatching {
+            draftRepo.syncDraftsToRemote(userId)
+            editorRepo.syncEditsToRemote(userId)
+            editorRepo.syncEditStatuses(userId)
+            userRepo.syncBookSelection(userId)
+        }
+        refreshProfile()
+        _authState.value = AuthState.Success(userId)
     }
 
     fun signOut() {
-        userRepo.signOut()
-        refreshProfile()
-        _authState.value = AuthState.Idle
+        viewModelScope.launch {
+            userRepo.signOut()
+            refreshProfile()
+            _authState.value = AuthState.Idle
+        }
+    }
+
+    fun deleteAccount(onFinished: (isDeleted: Boolean) -> Unit) {
+        viewModelScope.launch {
+            _authState.value = AuthState.Loading
+            val isDeleted = runCatching { userRepo.deleteAccount() }.isSuccess
+            refreshProfile()
+            _authState.value = AuthState.Idle
+            onFinished(isDeleted)
+        }
     }
 }

@@ -29,9 +29,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.songlib.BuildConfig
 import com.songlib.core.common.utils.Routes
 import com.songlib.core.data.repos.PrefsRepo
 import com.songlib.core.data.repos.ThemeRepo
+import com.songlib.legal.LegalAgreementScreen
 import com.songlib.feature.home.viewmodel.HomeViewModel
 import com.songlib.viewmodel.MainViewModel
 
@@ -43,10 +45,7 @@ fun AppNavHost(
     themeRepo: ThemeRepo,
     prefsRepo: PrefsRepo,
     mainViewModel: MainViewModel,
-    onSignInRequest: (
-        callback: (googleId: String, email: String, name: String, photo: String) -> Unit,
-        onError: (message: String) -> Unit,
-    ) -> Unit,
+    onExit: () -> Unit,
 ) {
     val isReady by mainViewModel.isReady.collectAsState()
     val destination by mainViewModel.destination.collectAsState()
@@ -56,9 +55,18 @@ fun AppNavHost(
     LaunchedEffect(backStackEntry) { expandedRoute = null }
     if (!isReady) return
 
+    if (destination is MainViewModel.Destination.LegalAgreement) {
+        LegalAgreementScreen(
+            onAccept = mainViewModel::acceptPrivacyPolicy,
+            onDecline = onExit,
+        )
+        return
+    }
+
     val startDestination = when (destination) {
         is MainViewModel.Destination.Selection -> Routes.SELECTION
         is MainViewModel.Destination.Home -> Routes.HOME
+        is MainViewModel.Destination.LegalAgreement -> return
     }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -120,7 +128,7 @@ fun AppNavHost(
                     themeRepo = themeRepo,
                     prefsRepo = prefsRepo,
                     mainViewModel = mainViewModel,
-                    onSignInRequest = onSignInRequest,
+                    showPrivacyPolicy = BuildConfig.REQUIRE_PRIVACY_AGREEMENT,
                 )
             }
         }

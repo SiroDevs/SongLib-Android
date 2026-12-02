@@ -1,9 +1,15 @@
 package com.songlib.core.data.repos
 
 import android.util.Log
-import com.google.firebase.auth.FirebaseAuth
-import com.google.gson.Gson
+import com.songlib.core.network.auth.AuthFailure
+import com.songlib.core.network.auth.AuthFailureReason
+import com.songlib.core.network.auth.AuthTokenStore
+import com.songlib.core.network.auth.toAuthFailure
+import com.songlib.core.network.dtos.RefreshBody
+import com.songlib.core.network.dtos.RequestCodeBody
 import com.songlib.core.network.dtos.UserDto
+import com.songlib.core.network.dtos.VerifyCodeBody
+import com.songlib.core.network.services.AuthService
 import com.songlib.core.network.services.SongLibService
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -11,73 +17,43 @@ import javax.inject.Singleton
 @Singleton
 class UserRepo @Inject constructor(
     private val service: SongLibService,
+    private val authService: AuthService,
     private val prefsRepo: PrefsRepo,
+    private val tokenStore: AuthTokenStore,
 ) {
-    suspend fun loginOrRegister(
-        googleId: String,
-        email: String,
-        name: String,
-        photoUrl: String,
-    ): Int {
-        return try {
-            val dto = UserDto(
-                username = email.substringBefore("@"),
-                email = email,
-                name = name,
-                photoUrl = photoUrl,
-                googleId = googleId,
-                selectedBooks = prefsRepo.selectedBooks
-            )
-            val user = service.createUser(dto)
-            prefsRepo.loggedInUserId = user.userId
-            prefsRepo.loggedInEmail = email
-            prefsRepo.loggedInName = name
-            prefsRepo.loggedInPhotoUrl = photoUrl
-            prefsRepo.loggedInRole = user.role
-
-            val remoteBooks = user.selectedBooks
-            if (!remoteBooks.isNullOrEmpty() && prefsRepo.selectedBooks.isEmpty()) {
-                prefsRepo.selectedBooks = BookSelection.cap(remoteBooks)
-            }
-            user.userId
-        } catch (e: retrofit2.HttpException) {
-            if (e.code() == 409) {
-                val existing = parseExistingUser(e)
-                if (existing != null) {
-                    prefsRepo.loggedInUserId = existing.userId
-                    prefsRepo.loggedInEmail = email
-                    prefsRepo.loggedInName = name
-                    prefsRepo.loggedInPhotoUrl = photoUrl
-                    prefsRepo.loggedInRole = existing.role
-
-                    val remoteBooks = existing.selectedBooks
-                    if (!remoteBooks.isNullOrEmpty() && prefsRepo.selectedBooks.isEmpty()) {
-                        prefsRepo.selectedBooks = BookSelection.cap(remoteBooks)
-                    }
-                    Log.d(
-                        "UserRepo",
-                        "User already exists — recovered userId=${existing.userId} from 409 body"
-                    )
-                    existing.userId
-                } else {
-                    Log.w(
-                        "UserRepo",
-                        "409 on createUser but response body had no usable user record"
-                    )
-                    throw e
-                }
-            } else throw e
+    // Emails a one-time sign-in code to the address
+    suspend fun requestSignInCode(email: String) {
+        try {
+            authService.requestCode(RequestCodeBody(email.trim()))
+        } catch (error: Exception) {
+            throw error.toAuthFailure()
         }
     }
 
-    private fun parseExistingUser(e: retrofit2.HttpException): UserDto? {
-        return try {
-            val body = e.response()?.errorBody()?.string() ?: return null
-            val parsed = Gson().fromJson(body, UserDto::class.java)
-            if (parsed != null && parsed.userId > 0) parsed else null
-        } catch (parseError: Exception) {
-            Log.w("UserRepo", "Failed to parse existing user from 409 body: ${parseError.message}")
-            null
+    // Exchanges the emailed code for a session and returns the user id
+    suspend fun verifySignInCode(email: String, code: String): Int {
+        val response = try {
+            authService.verifyCode(VerifyCodeBody(email.trim(), code.trim()))
+        } catch (error: Exception) {
+            throw error.toAuthFailure()
+        }
+        val user = response.user ?: throw AuthFailure(AuthFailureReason.UNKNOWN)
+
+        tokenStore.save(response.accessToken, response.refreshToken)
+        saveProfile(user)
+        return user.userId
+    }
+
+    private fun saveProfile(user: UserDto) {
+        prefsRepo.loggedInUserId = user.userId
+        prefsRepo.loggedInEmail = user.email.orEmpty()
+        prefsRepo.loggedInName = user.name.orEmpty()
+        prefsRepo.loggedInPhotoUrl = user.photoUrl.orEmpty()
+        prefsRepo.loggedInRole = user.role
+
+        val remoteBooks = user.selectedBooks
+        if (!remoteBooks.isNullOrEmpty() && prefsRepo.selectedBooks.isEmpty()) {
+            prefsRepo.selectedBooks = BookSelection.cap(remoteBooks)
         }
     }
 
@@ -86,13 +62,27 @@ class UserRepo @Inject constructor(
         try {
             val current = service.getUser(userId)
             service.updateUser(userId, current.copy(selectedBooks = prefsRepo.selectedBooks))
-        } catch (e: Exception) {
-            Log.w("UserRepo", "syncBookSelection failed: ${e.message}")
+        } catch (error: Exception) {
+            Log.w("UserRepo", "syncBookSelection failed: ${error.message}")
         }
     }
 
-    fun signOut() {
-        FirebaseAuth.getInstance().signOut()
+    // Signs out locally right away, then revokes the session on the server if possible
+    suspend fun signOut() {
+        val refreshToken = tokenStore.refreshToken()
+        tokenStore.clear()
+        prefsRepo.clearUser()
+        if (refreshToken != null) runCatching { authService.logout(RefreshBody(refreshToken)) }
+    }
+
+    // Permanently deletes the account on the server, then signs out locally
+    suspend fun deleteAccount() {
+        try {
+            service.deleteAccount()
+        } catch (error: Exception) {
+            throw error.toAuthFailure()
+        }
+        tokenStore.clear()
         prefsRepo.clearUser()
     }
 }

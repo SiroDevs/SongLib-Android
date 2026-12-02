@@ -15,6 +15,11 @@ object ApiConstants {
     const val USER_EDITS = "${API_VERSION}edits"
     const val REPORTS = "${API_VERSION}reports"
     const val USERS = "${API_VERSION}users"
+    const val AUTH_REQUEST_CODE = "${API_VERSION}auth/request-code"
+    const val AUTH_VERIFY_CODE = "${API_VERSION}auth/verify-code"
+    const val AUTH_REFRESH = "${API_VERSION}auth/refresh"
+    const val AUTH_LOGOUT = "${API_VERSION}auth/logout"
+    const val AUTH_ACCOUNT = "${API_VERSION}auth/account"
     const val ORGANISATIONS = "${API_VERSION}organisations"
     const val LISTINGS = "${API_VERSION}listings"
     const val LIKES_TOGGLE = "${API_VERSION}songs/likes/toggle"
@@ -34,6 +39,7 @@ object PrefConstants {
     const val IS_DATA_LOADED = "dataLoaded"
     const val SELECT_A_FRESH = "selectAfresh"
     const val INSTALL_DATE = "install_date"
+    const val ACCEPTED_PRIVACY_POLICY_VERSION = "accepted_privacy_policy_version"
     const val THEME_MODE = "themeMode"
     const val HORIZONTAL_SLIDES = "horizontalSlides"
     const val DEMO_MODE = "demoMode"
@@ -76,6 +82,11 @@ object CrossPromo {
 
     const val PROMO_FIRST_DELAY_MS = 60 * 60 * 1000L
     const val PROMO_REMIND_DELAY_MS = 3 * 60 * 60 * 1000L
+}
+
+object LegalUrls {
+    const val PRIVACY_POLICY = "https://sirodevs.com/songlib/privacy-policy"
+    const val PRIVACY_POLICY_VERSION = "2026-08-03"
 }
 
 object PayConstants {
