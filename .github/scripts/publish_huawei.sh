@@ -2,8 +2,8 @@
 set -euo pipefail
 
 apk_path=${1:?Pass the Huawei APK path.}
+HUAWEI_API_DOMAIN=${HUAWEI_API_DOMAIN:-connect-api.cloud.huawei.com}
 required_variables=(
-  HUAWEI_API_DOMAIN
   HUAWEI_CHINESE_MAINLAND_FLAG
   HUAWEI_APP_ID
   HUAWEI_SERVICE_ACCOUNT_JSON
