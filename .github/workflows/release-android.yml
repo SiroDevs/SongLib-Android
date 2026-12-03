@@ -111,8 +111,8 @@ jobs:
         with:
           name: songlib-huawei-apk
           path: |
-            out/SongLib_Huawei_${{ needs.check-version.outputs.version_name }}.apk
-            out/SongLib_Huawei_${{ needs.check-version.outputs.version_name }}.apk.info.txt
+            out/SongLib_${{ needs.check-version.outputs.version_name }}.apk
+            out/SongLib_${{ needs.check-version.outputs.version_name }}.apk.info.txt
           if-no-files-found: error
 
       - name: Remove signing and local build configuration
@@ -173,7 +173,7 @@ jobs:
       - name: Submit Huawei release
         run: >-
           bash .github/scripts/publish_huawei.sh
-          artifacts/SongLib_Huawei_${{ needs.check-version.outputs.version_name }}.apk
+          artifacts/SongLib_${{ needs.check-version.outputs.version_name }}.apk
 
   publish-github:
     name: Publish to GitHub Release

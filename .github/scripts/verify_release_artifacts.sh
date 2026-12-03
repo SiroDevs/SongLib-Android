@@ -40,7 +40,7 @@ verify_play_aab() {
 
 verify_huawei_apk() {
   local apk_source=app/build/outputs/apk/huawei/release/app-huawei-release.apk
-  local verified_apk="out/SongLib_Huawei_${VERSION_NAME}.apk"
+  local verified_apk="out/SongLib_${VERSION_NAME}.apk"
   local signing_report
   local apk_sha256
   local badging
@@ -83,7 +83,7 @@ verify_huawei_apk() {
     echo "versionName=$apk_version"
     echo "versionCode=$apk_code"
     echo "signingCertSha256=$apk_sha256"
-  } > "out/SongLib_Huawei_${VERSION_NAME}.apk.info.txt"
+  } > "out/SongLib_${VERSION_NAME}.apk.info.txt"
   echo "Verified Huawei APK $apk_version ($apk_code), signed with $apk_sha256." \
     >> "$GITHUB_STEP_SUMMARY"
 }
